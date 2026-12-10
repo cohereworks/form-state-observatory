@@ -9,10 +9,11 @@ import pytest
 
 V2 = '/experiments/font-state/v2/index.html'
 CANARY = '/experiments/container-query/canary.html'
+CANARY_FALLBACK = '/experiments/container-query/canary-fallback.html'
 LIVE_TEXT = '/experiments/geometric-oracles/live-text.html'
 RANGE = '/experiments/geometric-oracles/range-and-textarea.html'
 SCHEDULER = '/experiments/scheduler-spa/v1/index.html'
-ZERO_JS_PAGES = [V2, '/experiments/font-state/v1/index.html', CANARY, LIVE_TEXT, RANGE, SCHEDULER]
+ZERO_JS_PAGES = [V2, '/experiments/font-state/v1/index.html', CANARY, CANARY_FALLBACK, LIVE_TEXT, RANGE, SCHEDULER]
 
 FIELD_SIZING = 'field-sizing:content'
 ANCHOR_SIZE = 'width:anchor-size(--p width,1px)'
@@ -327,6 +328,28 @@ def test_dynamic_anchor_sized_container_query_invalidates(page, base_url, record
     record['series'] = series
     assert series[1]['containerWidth'] > series[0]['containerWidth'] + 50, 'anchored width did not respond'
     assert [s['label'] for s in series] == ['unmatched', 'matched', 'unmatched']
+
+
+@observation
+def test_container_query_uses_anchored_width_not_fallback(page, base_url, record):
+    """Issue #2 reduction: static cases whose anchor-size() fallback disagrees with the anchored width.
+
+    If an engine evaluated the query against the fallback, the first case would
+    read unmatched and the second matched. The third is an input anchor that is
+    never edited, which separates "input as anchor" from "geometry changed".
+    """
+    open_page(page, base_url, CANARY_FALLBACK, [ANCHOR_SIZE])
+    settle(page, 300)
+    cases = {}
+    for name in ('wideAnchor', 'narrowAnchor', 'inputAnchor'):
+        cases[name] = {'label': content(page, f'#{name}'),
+                       'boxWidth': page.evaluate(
+                           '(n) => document.getElementById(n).parentElement.getBoundingClientRect().width', name)}
+    record['cases'] = cases
+    assert [round(cases[n]['boxWidth']) for n in ('wideAnchor', 'narrowAnchor', 'inputAnchor')] == [140, 20, 128], \
+        'anchored box widths are not the anchors\' widths'
+    assert {n: c['label'] for n, c in cases.items()} == {
+        'wideAnchor': 'matched', 'narrowAnchor': 'unmatched', 'inputAnchor': 'matched'}
 
 
 # ------------------------------------------------------ geometric oracles
