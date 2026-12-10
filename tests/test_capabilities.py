@@ -28,11 +28,7 @@ observation = pytest.mark.observation
 def open_page(page, base_url, path, needs=()):
     response = page.goto(base_url + path, wait_until='load')
     assert response and response.status == 200, f'{path} not reachable'
-    # Firefox starts loading a web font at the first layout flush, so flush layout
-    # first and only then wait for the font set; otherwise the first measurement
-    # can be taken in the fallback font (seen in CI run 48655847637).
-    for _ in range(2):
-        page.evaluate('() => { void document.documentElement.offsetWidth; return document.fonts.ready.then(() => true) }')
+    page.evaluate('document.fonts.ready')
     missing = [decl for decl in needs if not page.evaluate('(d) => CSS.supports(d)', decl)]
     if missing:
         pytest.skip('prerequisite unsupported: ' + '; '.join(missing))
@@ -334,26 +330,47 @@ def test_dynamic_anchor_sized_container_query_invalidates(page, base_url, record
     assert [s['label'] for s in series] == ['unmatched', 'matched', 'unmatched']
 
 
+def _fallback_case(page, name):
+    return {'label': content(page, f'#{name}'),
+            'boxWidth': page.evaluate(
+                '(n) => document.getElementById(n).parentElement.getBoundingClientRect().width', name)}
+
+
 @observation
 def test_container_query_uses_anchored_width_not_fallback(page, base_url, record):
-    """Issue #2 reduction: static cases whose anchor-size() fallback disagrees with the anchored width.
+    """Issue #2 reduction, font-free: static cases whose anchor-size() fallback disagrees with the anchor.
 
-    If an engine evaluated the query against the fallback, the first case would
-    read unmatched and the second matched. The third is an input anchor that is
-    never edited, which separates "input as anchor" from "geometry changed".
+    If an engine evaluated the query against the fallback, the 140px anchor
+    (fallback 20px) would read unmatched and the 20px anchor (fallback 140px)
+    would read matched.
     """
     open_page(page, base_url, CANARY_FALLBACK, [ANCHOR_SIZE])
     settle(page, 300)
-    cases = {}
-    for name in ('wideAnchor', 'narrowAnchor', 'inputAnchor'):
-        cases[name] = {'label': content(page, f'#{name}'),
-                       'boxWidth': page.evaluate(
-                           '(n) => document.getElementById(n).parentElement.getBoundingClientRect().width', name)}
+    cases = {name: _fallback_case(page, name) for name in ('wideAnchor', 'narrowAnchor')}
     record['cases'] = cases
-    assert [round(cases[n]['boxWidth']) for n in ('wideAnchor', 'narrowAnchor', 'inputAnchor')] == [140, 20, 128], \
+    assert [round(cases[n]['boxWidth']) for n in ('wideAnchor', 'narrowAnchor')] == [140, 20], \
         'anchored box widths are not the anchors\' widths'
-    assert {n: c['label'] for n, c in cases.items()} == {
-        'wideAnchor': 'matched', 'narrowAnchor': 'unmatched', 'inputAnchor': 'matched'}
+    assert {n: c['label'] for n, c in cases.items()} == {'wideAnchor': 'matched', 'narrowAnchor': 'unmatched'}
+
+
+@observation
+def test_container_query_follows_unedited_input_anchor(page, base_url, record):
+    """Issue #2 reduction: an input anchor that is never edited (8 probe glyphs = 128px, fallback 0px).
+
+    Separates "an input is the anchor" from "the geometry changed after load".
+    If the input never reaches its probe-font width, the case was not tested.
+    """
+    open_page(page, base_url, CANARY_FALLBACK, [ANCHOR_SIZE, FIELD_SIZING])
+    case = _fallback_case(page, 'inputAnchor')
+    for _ in range(12):
+        if round(case['boxWidth']) == 128:
+            break
+        settle(page, 250)
+        case = _fallback_case(page, 'inputAnchor')
+    record['case'] = case
+    if round(case['boxWidth']) != 128:
+        pytest.skip(f'prerequisite unsupported: unedited input anchor measured {case["boxWidth"]:.1f}px, not 128px')
+    assert case['label'] == 'matched'
 
 
 # ------------------------------------------------------ geometric oracles

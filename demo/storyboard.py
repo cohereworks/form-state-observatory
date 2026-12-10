@@ -122,8 +122,7 @@ def run_browser_scene(scene: dict, page, base_url: str, pace: Pace | None = None
     pace = pace or Pace()
     action = scene['action']
     response = page.goto(base_url + action['url'], wait_until='load')
-    for _ in range(2):  # flush layout so web fonts start loading, then wait for them
-        page.evaluate('() => { void document.documentElement.offsetWidth; return document.fonts.ready.then(() => true) }')
+    page.evaluate('document.fonts.ready')
     if action.get('focus'):
         page.locator(action['focus']).scroll_into_view_if_needed()
     page.wait_for_timeout(pace.settle_ms + pace.step_ms)

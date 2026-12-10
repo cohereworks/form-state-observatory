@@ -30,6 +30,6 @@ First release candidate. Classified *experiment-with-product*. See [RELEASE.md](
 
 - The scheduler's seven behaviors were observed on all three engines at the pin.
 - Ligature tokens typed key by key do not form in Chromium; they do in Firefox and WebKit.
-- WebKit 27.2 still does not update container queries on anchor-sized boxes when input geometry changes (issue #2).
+- WebKit 27.2 evaluates container queries on `anchor-size()` boxes as if the width were the fallback argument, also at initial load; issue #2 is narrower and more static than it was thought to be.
 - Firefox 159 supports the scroll-timeline probes that Firefox 157 lacked.
 - The raw artifacts of the 2026-10-14 runs had expired; only the written report survived.

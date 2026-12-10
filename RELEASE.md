@@ -56,9 +56,10 @@ These do not block rc1. They decide what the next round is.
 3. **Should raw evidence (screenshots, traces, demo video) be kept permanently?**
    - *Release assets per tag*: durable and outside git history; needs a release-publishing step with a write token on tag pushes.
    - *Hashes only (current)*: bounded storage; the pictures behind a result are gone after 30 days.
-4. **Report the WebKit behavior upstream now, or reduce first?**
-   - *Reduce first (R1)*: a smaller, font-free reproduction and a specification reading; slower, lower risk of a wrong report.
-   - *Report now with the current canary*: earlier engine feedback; the reproduction depends on a generated font.
+4. **Report the WebKit behavior upstream now, or read the specifications first?** This round reduced issue #2 to a font-free static case: the container query follows the `anchor-size()` fallback instead of the anchored width (findings F4).
+   - *Read the specifications first (R1)*: establishes whether it is a bug before anyone is told it is; slower.
+   - *Report now with `canary-fallback.html`*: earlier engine feedback; risk of reporting permitted behavior.
+   Either way, issue #2's title and description need updating by someone with issue access; this round was not allowed to comment on issues.
 5. **Is the Chromium typed-ligature result (R2) worth a dedicated experiment?** It decides whether the font-based text probes can ever be shown to people typing, as opposed to tests filling.
    - *Yes*: unlocks a possible upstream report and a correct statement of when F2 applies.
    - *No*: the font probes stay a laboratory result, already labeled as such.
