@@ -95,6 +95,23 @@ def test_metric_label_decodes_character_count(page, base_url, record):
     assert labels == {'A': '1 glyph', 'ABC': '3 glyphs', 'ABCDEFGH': '8 glyphs'}
 
 
+@observation
+def test_meter_labels_decode_at_initial_load(page, base_url, record):
+    """Issue #2 reduction: are the anchor-sized container queries right before any edit?
+
+    Separates "the query never evaluates against the anchored width" from "the
+    query is not re-evaluated when the input's geometry changes".
+    """
+    open_page(page, base_url, V2, [FIELD_SIZING, ANCHOR_SIZE])
+    settle(page, 300)
+    labels = {name: content(page, f'{meter} .readout') for name, meter in (
+        ('metric HELLO', '.metric-meter'), ('token ALICE', '.token-meter'), ('context ^AB', '.context-meter'),
+        ('address 1', '.address-manual-meter'))}
+    record['labels'] = labels
+    assert labels == {'metric HELLO': '5 glyphs', 'token ALICE': 'decoded: ALICE (8em)',
+                      'context ^AB': 'decoded: ^AB = 6.5em', 'address 1': 'ADDR=1: character A (5em)'}
+
+
 CONTEXT_INTERVALS = {'^AB': (61, 70), '^BA': (46, 55), '^ABC': (292, 318), '^CBA': (145, 165)}
 TOKENS = {'ALICE': 8, 'BOB': 12, 'CAROL': 16, 'DAVE': 20}
 TOKEN_INPUT = {'liga': ('#token', '.token-meter'), 'calt': ('#token-calt', '.token-calt-meter')}

@@ -71,7 +71,7 @@ def burn_in(out: Path, height: int) -> str:
     if not ffmpeg:
         return 'skipped: ffmpeg not found'
     band = 150
-    style = 'FontName=DejaVu Sans,FontSize=7,Alignment=2,MarginV=5,MarginL=12,MarginR=12,BorderStyle=1,Outline=0,Shadow=0'
+    style = 'FontName=DejaVu Sans,FontSize=8,Alignment=2,MarginV=8,MarginL=12,MarginR=12,BorderStyle=1,Outline=0,Shadow=0'
     filters = (f'pad=iw:ih+{band}:0:0:color=0x111111,'
                f"subtitles=narration.srt:original_size=1280x{height + band}:force_style='{style}'")
     result = subprocess.run([ffmpeg, '-y', '-loglevel', 'error', '-i', 'demo.webm', '-vf', filters, '-c:v', 'libx264',
