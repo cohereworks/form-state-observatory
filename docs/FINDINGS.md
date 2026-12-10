@@ -1,3 +1,109 @@
+# Findings
+
+Status at `0.1.0-rc.1`, written 2026-12-10. Sections 1 to 5 are written by hand. Section 6 is generated from the [evidence ledger](../evidence/README.md) and is the authority for per-version outcomes; if the prose and section 6 disagree, the prose is stale ([ENGINE-UPDATES.md](ENGINE-UPDATES.md)).
+
+## 1. Research question
+
+How much interactive application state and presentation can a browser express without application JavaScript, using HTML form controls as the mutable state and CSS as the observer? Which capabilities are specific to one browser engine, and which require an imperative boundary?
+
+## 2. Method
+
+**Subjects.** Zero-JavaScript HTML and CSS pages under `experiments/`. Probe fonts are generated from source (`experiments/font-state/v2/generate_fonts.py`) and act as finite transducers from text to glyph advance.
+
+**Instrument.** Playwright drives native input (typing, checking, selecting, clicking, scrolling) and reads geometry and computed style. It never implements the effect being measured. Tests check that every subject page has no `script` element, no inline event handler, and no `javascript:` URL.
+
+**Engines.** Playwright 1.65.3 builds of Chromium 159.0.8154.6, Firefox 159.0, and WebKit 27.2 on Linux x86-64 GitHub Actions runners (the [declared pin](../.cohere/engines.json)). Development also used a local Chromium 158.0.8127.88; local results are named as such and are not in the ledger. Firefox and WebKit were not available locally: everything stated about them comes from CI.
+
+**Evidence levels.** Each finding carries the strongest level it has earned.
+
+| Level | Meaning here |
+|---|---|
+| hypothesis | Derived from specifications or reasoning; not measured |
+| user-observed | A person reported it in a named browser; not reproduced by machine |
+| automated | Reproduced by the test suite on at least one engine at a recorded version |
+| cross-engine | Automated with the same outcome on Chromium, Firefox, and WebKit at the declared pin |
+
+"Cross-engine" means three Playwright engine builds on one operating system at one version each. It does not mean Chrome, Safari, or any mobile browser.
+
+**Outcome vocabulary.** `observed`: the expected behavior was measured. `falsified`: the prerequisites were present and the expected behavior did not occur. `unsupported`: a prerequisite feature was absent (`CSS.supports` false) or the readout the test depends on did not respond, so the hypothesis was not tested. `partial`: geometry responded and a downstream CSS readout did not. A **null result** is a measured absence of an effect (for example, no observable difference between two inputs); it is reported as a finding, not as a failure. These are never merged.
+
+**Runs.** The outcomes below come from the ledger entries of CI run 48652335977 (commit `3e61cce`) and later runs listed in section 6. Run 48651079757 (commit `a227ac4`) measured the same behaviors; its Chromium job failed because three assertions demanded exact pixel widths (finding F9) and it is not ledgered. The 2026-10-14 results are in the ledger only as a labeled transcription of the [frozen report](results/2026-10-14-browser-evidence.md), because their raw artifacts had expired.
+
+## 3. Findings
+
+### F1. Form state alone can drive a small application's presentation. Level: cross-engine.
+
+The [form-state scheduler](../experiments/scheduler-spa/v1/HISTORY.md) uses radio buttons, checkboxes, a select, a required text input, and a reset button as its only state, and `:has()`, sibling combinators, grid placement, and `order` as its only logic. Seven behaviors (placement by day and time, one open editor, drafts row with a ready count, validity flag, channel relabel and filters, list view, native reset) were `observed` on all three engines.
+
+Limits measured or inherent: capacity is fixed in the markup; text is never copied or compared; the count costs one selector per value; list view reorders visually but not in DOM, focus, or reading order. Not measured: assistive technology, touch input, persistence.
+
+### F2. OpenType shaping turns bounded text into geometry. Level: cross-engine, for values that arrive in one piece.
+
+With `field-sizing: content`, the width of an input in a probe font is a function of its text:
+
+- character count (1em per glyph): 16px for one character, 128px for eight, on all three engines;
+- known tokens through many-to-one `liga` or `calt` substitution: ALICE, BOB, CAROL, DAVE give 96, 144, 192, 240px on all three engines **when the value is set in one piece** (Playwright `fill`, or one text insertion);
+- order-sensitive contextual substitution: `^AB` and `^BA` give different widths on all three engines.
+
+### F3. Ligature tokens typed key by key do not form in Chromium. Level: automated; engine-dependent; adverse.
+
+When the same tokens are typed one keystroke at a time into an emptied field, Chromium 159 renders them unligated (ALICE 60px, BOB 36px, CAROL 60px, DAVE 48px: one 12px glyph per letter), for both `liga` and `calt`, and they stay unligated after blur. Local Chromium 158 behaved the same. Firefox 159 and WebKit 27.2 form the ligatures when typed (96, 144, 192, 240px). One-to-one and contextual substitutions survive typing on all three engines.
+
+This agrees with the only human report in the repository (font-state v1, probe 2, typed in a Chrome-family browser: "geometry changes; token decoding never classifies"; level: user-observed), which the earlier automated evidence appeared to contradict because it used `fill`. The earlier "observed" for tokens was correct only for one-piece insertion. The cause is not isolated (residue R2). A person typing into the token probes in Chromium will not see the effect that F2 describes.
+
+### F4. Decoding geometry back into CSS state is engine-dependent. Level: automated on Chromium and Firefox; falsified on WebKit.
+
+Copying an input's width to a sibling with `anchor-size()` and classifying it with container queries produces correct labels (glyph count, token name, contextual order, addressed character, system-font length) on Chromium 159 and Firefox 159. On WebKit 27.2 the same labels stay at their default (`unclassified`, `≈ 0 chars`) although the widths are correct. This is [issue #2](https://github.com/cohereworks/form-state-observatory/issues/2), unchanged from the WebKit 27.2 build measured on 2026-10-14. Static anchored container queries (five cases, no live input) match on all three engines, so the failure is tied to geometry that changes after first layout, or to an input as the anchor; which of the two is what the initial-load probe in section 6 was added to separate. It remains a candidate engine divergence, not a confirmed standards violation (residue R1).
+
+One exception was measured and is not explained: on WebKit the textarea row-count label (height through `anchor-size()` into a `container-type: size` box) does update, while the width-based and width-and-height readouts on the same page do not.
+
+### F5. A radio button can address one character of an unchanged string. Level: cross-engine for geometry; label as F4.
+
+`:has(#addr-N:checked)` sets a variable-font `ADDR` axis, and GSUB feature variations keep only the addressed character's advance: 60, 108, 156px for addresses 1 to 3, on all three engines, with the input value still `^ABC`. The CSS label of the addressed character decodes on Chromium and Firefox and not on WebKit.
+
+### F6. Scroll position can drive the same axis. Level: cross-engine at the pin; previously unsupported in Firefox.
+
+A named scroll timeline shared through `timeline-scope` moves a progress bar and animates the `ADDR` axis (48px to 156px) on all three engines. In Firefox 157 (2026-10-14) the prerequisites were absent and the result was `unsupported`; in Firefox 159 they are present and the result is `observed`. This is the one drift the ledger records so far, and it is the reason `unsupported` is kept apart from `falsified`. The legacy v1 composition (animated input inside its own scroller) is also `observed` on all three engines; it stays an unpromoted observation because the original human report was a corrected false negative.
+
+### F7. Textarea: cardinality is observable, identity is not. Level: automated on Chromium and Firefox; null result.
+
+A content-sized textarea with `wrap="off"` exposes its row count (1, 2, 3, 5 rows decode correctly; 10 rows saturate at the decoder's last threshold, "8+") and one long line does not count as several. Row count is `observed` on all three engines. Adding width gives a signature (rows, longest line).
+
+Null result: three different texts with the same signature (`aaa⏎bbbbbb`, `bbbbbb⏎aaa`, `xyz⏎qrstuv`) produce identical readouts, width, and height on Chromium and Firefox. Which line is which is not observable through geometry, so no line can be addressed. On WebKit the signature readouts did not respond at all, so the question was `unsupported` there, not answered. Soft wrapping, scrolling past the maximum height, zoom, and proportional fonts were not measured (residue R5).
+
+### F8. Results that did not hold or could not be tested
+
+- **Anchor-fallback oracles** (`range-and-textarea.html`; `position-try-fallbacks` with `anchored()` container queries). `falsified` on Chromium 159: the range readout stays at its lowest state for every value and the row readout stays at 1, although `container-type: anchored` is supported. `unsupported` on Firefox 159 and WebKit 27.2, where `container-type: anchored` is absent. The page's design, not necessarily the mechanism, is what failed; cause not isolated (residue R3). Level: automated, adverse.
+- **`control-value()`**: `unsupported` on all three engines (not parsed). Level: hypothesis.
+- **Pointer reachability of the v2 probe inputs**: `falsified` on all three engines. The anchored meter overlays the metric, token, and context inputs, so a click at an input's center hits the meter. Keyboard focus is unaffected. v2 is kept unedited for provenance (residue R6). Level: cross-engine, adverse.
+
+### F9. Rendered widths are platform-sensitive at small sizes. Level: automated; adverse for decoder margins.
+
+On the CI runners, Chromium 159 renders the 10px contextual probe 1 to 4px above nominal (`^` 21, `^A` 27, `^AB` 68, `^BA` 53, `^CBA` 159, `^ABC` 309px against nominal 20, 25, 65, 50, 155, 305px). Firefox and WebKit on the same runners, and local Chromium 158, render nominal widths. The page's container-query intervals still classify every case, but `^` (interval 18 to 21px) and `^A` (22 to 27px) sit exactly on the upper bound. The 16px and 12px probes measured nominal everywhere. The cause (most likely per-glyph advance rounding under the runner's font configuration) was not isolated. Decoders built on pixel thresholds need margins sized for this, and tests must assert the decoder's interval, not a pixel value.
+
+### F10. Apparatus findings
+
+- **Probe fonts are byte-reproducible only with a fixed source date.** Two local builds without `SOURCE_DATE_EPOCH` produced different files; two builds with it produced identical files (tested in `tests/test_fonts.py`). CI sets it.
+- **Actions artifacts are not an archive.** On 2026-12-10 the artifact listings for the 2026-10-14 runs were empty. The ledger was built for this reason ([issue #3](https://github.com/cohereworks/form-state-observatory/issues/3)).
+
+## 4. Answers to the question, as far as the evidence goes
+
+1. **How much can be expressed?** Finite state held in native controls, and any presentation that is a selector-computable function of it: placement, visibility, mutual exclusion, validity, small counts, alternate views, reset. This held on all three engines. Bounded properties of *text* (length, membership in a small vocabulary, order within a short string, row count) can be turned into geometry by a font; turning that geometry back into CSS state held on two engines.
+2. **What is engine-specific?** Re-evaluating container queries against anchor-sized geometry that follows a live input (fails on WebKit 27.2); forming many-to-one ligatures during key-by-key typing (fails on Chromium 159); `container-type: anchored` (Chromium only, and the one design tested did not work); scroll timelines (present on all three at the pin, absent in Firefox two versions earlier).
+3. **What needs an imperative boundary?** Nothing measured here can allocate a new item, copy or compare free text, identify a line of a textarea, persist state, or talk to a server. Those are where script or a server round trip is required. This is a statement about what was tried, not a proof of impossibility.
+
+## 5. Limits
+
+- One operating system, one runner image, one version per engine at the pin, headless. Playwright's WebKit build on Linux is not Safari; its Chromium is not Chrome.
+- Each ledgered result is one run per entry plus the reconfirmations counted in section 6. No statistical claim is made; the behaviors are deterministic layout, and no flakiness was seen across the CI runs of this branch, but that is a small sample.
+- Promoted capabilities are regression-asserted on Chromium only. On Firefox and WebKit, "observed" is a recorded observation that nothing yet prevents from regressing silently until the next rerun.
+- No human observation has been recorded since font-state v1, and none on current engines. No accessibility evaluation of any page has been done.
+- Root causes are not established for F3, F4, F8 (oracles), or F9. Each is stated as an observation with its measurements; the explanations offered are hypotheses.
+- The transcribed 2026-10-14 entries carry only what the written report states; their apparatus hash and Playwright version are not recorded.
+- The Engine rerun and Release gate workflows have not run, because they can only start from the default branch or a tag.
+
+## 6. Per-engine outcomes (generated)
+
 <!-- BEGIN GENERATED: evidence-ledger (python3 scripts/ledger.py render) -->
 
 This section is generated from `evidence/ledger/`. Do not edit it by hand; CI fails if it is stale.
@@ -14,6 +120,7 @@ Columns are the two most recent ledgered versions of each engine. `unsupported` 
 | Zero JavaScript: `geometric-oracles/live-text.html` | not captured | observed | not captured | observed | observed |
 | Zero JavaScript: `geometric-oracles/range-and-textarea.html` | not captured | observed | not captured | observed | observed |
 | Zero JavaScript: `scheduler-spa/v1/index.html` | not captured | observed | not captured | observed | observed |
+| CSS labels correct at initial load, before any edit | not captured | observed (not promoted) | not captured | observed (not promoted) | **falsified** |
 | Text length → input width (1em-per-glyph font) | not captured | observed | not captured | observed | observed |
 | Text length → CSS label (anchor-size + container query) | not captured | observed | not captured | observed | **falsified** |
 | Known token (value set in one piece) → numeric width, `liga` | not captured | observed | not captured | observed | observed |
@@ -61,23 +168,24 @@ Columns are the two most recent ledgered versions of each engine. `unsupported` 
 
 - chromium 159.0.8154.6, Token typed key by key → numeric width, `liga`: falsified. `AssertionError: ALICE: 60px typed, expected 96px assert 36 <= 2 + where 36 = abs((60 - (8 * 12)))`
 - chromium 159.0.8154.6, Token typed key by key → numeric width, `calt`: falsified. `AssertionError: ALICE: 60px typed, expected 96px assert 36 <= 2 + where 36 = abs((60 - (8 * 12)))`
-- chromium 159.0.8154.6, v2 probe inputs reachable by pointer (not covered by meter): falsified. `AssertionError: covered inputs: {'#metric': 'meter metric-meter', '#token': 'readout', '#context': 'readout', '#token-calt': 'readout', '#address-manual': 'input'} assert {'input', 'me...r', 'readout'} == {'input'} Extra items in the left set: 'readout' 'meter metric-meter' Full diff: (-: missing in`
+- chromium 159.0.8154.6, v2 probe inputs reachable by pointer (not covered by meter): falsified. `AssertionError: covered inputs: {'#metric': 'meter metric-meter', '#token': 'readout', '#context': 'readout', '#token-calt': 'readout', '#address-manual': 'input'} assert {'input', 'me...r', 'readout'} == {'input'} Extra items in the left set: 'meter metric-meter' 'readout' Full diff: (-: missing in`
 - chromium 159.0.8154.6, `control-value()` is parsed: unsupported. `prerequisite unsupported: content:control-value()`
-- chromium 159.0.8154.6, Range thumb anchor oracle decodes value: falsified. `AssertionError: assert {'0': '30 min...minutes', ...} == {'0': '30 min...minutes', ...} Omitting 1 identical items, use -vv to show Differing items: {'3': '30 minutes'} != {'3': '75 minutes'} {'1': '30 minutes'} != {'1': '45 minutes'} {'4': '30 minutes'} != {'4': '90 minutes'} {'2': '30 minutes'} !=`
-- chromium 159.0.8154.6, Textarea `anchored()` fallback oracle decodes rows: falsified. `AssertionError: assert {'1': '1', '2...'4': '1', ...} == {'1': '1', '2...'4': '4', ...} Omitting 1 identical items, use -vv to show Differing items: {'3': '1'} != {'3': '3'} {'5': '1'} != {'5': '5+'} {'4': '1'} != {'4': '4'} {'2': '1'} != {'2': '2'} Full diff: (-: missing in left side, +: extra in l`
+- chromium 159.0.8154.6, Range thumb anchor oracle decodes value: falsified. `AssertionError: assert {'0': '30 min...minutes', ...} == {'0': '30 min...minutes', ...} Omitting 1 identical items, use -vv to show Differing items: {'4': '30 minutes'} != {'4': '90 minutes'} {'2': '30 minutes'} != {'2': '60 minutes'} {'3': '30 minutes'} != {'3': '75 minutes'} {'1': '30 minutes'} !=`
+- chromium 159.0.8154.6, Textarea `anchored()` fallback oracle decodes rows: falsified. `AssertionError: assert {'1': '1', '2...'4': '1', ...} == {'1': '1', '2...'4': '4', ...} Omitting 1 identical items, use -vv to show Differing items: {'4': '1'} != {'4': '4'} {'2': '1'} != {'2': '2'} {'3': '1'} != {'3': '3'} {'5': '1'} != {'5': '5+'} Full diff: (-: missing in left side, +: extra in l`
 - firefox 157.0, Evidence capture: scroll-driven `ADDR`: unsupported. `report: "inconclusive: prerequisites unavailable"`
-- firefox 159.0, v2 probe inputs reachable by pointer (not covered by meter): falsified. `AssertionError: covered inputs: {'#metric': 'meter metric-meter', '#token': 'readout', '#context': 'readout', '#token-calt': 'readout', '#address-manual': 'input'} assert {'input', 'me...r', 'readout'} == {'input'} Extra items in the left set: 'meter metric-meter' 'readout' Full diff: (-: missing in`
+- firefox 159.0, v2 probe inputs reachable by pointer (not covered by meter): falsified. `AssertionError: covered inputs: {'#metric': 'meter metric-meter', '#token': 'readout', '#context': 'readout', '#token-calt': 'readout', '#address-manual': 'input'} assert {'input', 'me...r', 'readout'} == {'input'} Extra items in the left set: 'readout' 'meter metric-meter' Full diff: (-: missing in`
 - firefox 159.0, `control-value()` is parsed: unsupported. `prerequisite unsupported: content:control-value()`
 - firefox 159.0, Range thumb anchor oracle decodes value: unsupported. `prerequisite unsupported: container-type:anchored`
 - firefox 159.0, Textarea `anchored()` fallback oracle decodes rows: unsupported. `prerequisite unsupported: container-type:anchored`
-- webkit 27.2, Text length → CSS label (anchor-size + container query): falsified. `AssertionError: assert {'A': 'unclas...unclassified'} == {'A': '1 glyp...': '8 glyphs'} Differing items: {'A': 'unclassified'} != {'A': '1 glyph'} {'ABC': 'unclassified'} != {'ABC': '3 glyphs'} {'ABCDEFGH': 'unclassified'} != {'ABCDEFGH': '8 glyphs'} Full diff: (-: missing in left side, +: extra in `
+- webkit 27.2, CSS labels correct at initial load, before any edit: falsified. `AssertionError: assert {'metric HELL...unclassified'} == {'metric HELL...cter A (5em)'} Differing items: {'token ALICE': 'unclassified'} != {'token ALICE': 'decoded: ALICE (8em)'} {'metric HELLO': 'unclassified'} != {'metric HELLO': '5 glyphs'} {'context ^AB': 'unclassified'} != {'context ^AB': 'dec`
+- webkit 27.2, Text length → CSS label (anchor-size + container query): falsified. `AssertionError: assert {'A': 'unclas...unclassified'} == {'A': '1 glyp...': '8 glyphs'} Differing items: {'ABCDEFGH': 'unclassified'} != {'ABCDEFGH': '8 glyphs'} {'A': 'unclassified'} != {'A': '1 glyph'} {'ABC': 'unclassified'} != {'ABC': '3 glyphs'} Full diff: (-: missing in left side, +: extra in `
 - webkit 27.2, Known token → CSS label, `liga`: falsified. `AssertionError: ALICE decoded as 'unclassified' assert 'ALICE' in 'unclassified'`
 - webkit 27.2, Known token → CSS label, `calt`: falsified. `AssertionError: ALICE decoded as 'unclassified' assert 'ALICE' in 'unclassified'`
-- webkit 27.2, v2 probe inputs reachable by pointer (not covered by meter): falsified. `AssertionError: covered inputs: {'#metric': 'meter metric-meter', '#token': 'readout', '#context': 'readout', '#token-calt': 'readout', '#address-manual': 'input'} assert {'input', 'me...r', 'readout'} == {'input'} Extra items in the left set: 'meter metric-meter' 'readout' Full diff: (-: missing in`
-- webkit 27.2, Order-sensitive shaping → CSS label: falsified. `AssertionError: assert {'^AB': 'uncl...unclassified'} == {'^AB': 'deco...d: ^BA = 5em'} Differing items: {'^AB': 'unclassified'} != {'^AB': 'decoded: ^AB = 6.5em'} {'^BA': 'unclassified'} != {'^BA': 'decoded: ^BA = 5em'} Full diff: (-: missing in left side, +: extra in left side) { - '^AB': 'decoded`
+- webkit 27.2, v2 probe inputs reachable by pointer (not covered by meter): falsified. `AssertionError: covered inputs: {'#metric': 'meter metric-meter', '#token': 'readout', '#context': 'readout', '#token-calt': 'readout', '#address-manual': 'input'} assert {'input', 'me...r', 'readout'} == {'input'} Extra items in the left set: 'readout' 'meter metric-meter' Full diff: (-: missing in`
+- webkit 27.2, Order-sensitive shaping → CSS label: falsified. `AssertionError: assert {'^AB': 'uncl...unclassified'} == {'^AB': 'deco...d: ^BA = 5em'} Differing items: {'^BA': 'unclassified'} != {'^BA': 'decoded: ^BA = 5em'} {'^AB': 'unclassified'} != {'^AB': 'decoded: ^AB = 6.5em'} Full diff: (-: missing in left side, +: extra in left side) { - '^AB': 'decoded`
 - webkit 27.2, Radio-addressed character → CSS label: falsified. `AssertionError: assert {1: 'unclassi...unclassified'} == {1: 'ADDR=1: ...ter C (13em)'} Differing items: {1: 'unclassified'} != {1: 'ADDR=1: character A (5em)'} {2: 'unclassified'} != {2: 'ADDR=2: character B (9em)'} {3: 'unclassified'} != {3: 'ADDR=3: character C (13em)'} Full diff: (-: missing in `
 - webkit 27.2, Dynamic input → anchor-size → container query (issue #2): falsified. `AssertionError: assert ['unmatched',..., 'unmatched'] == ['unmatched',..., 'unmatched'] At index 1 diff: 'unmatched' != 'matched' Full diff: (-: missing in left side, +: extra in left side) [ 'unmatched', - 'matched', + 'unmatched', ? ++ 'unmatched', ]`
-- webkit 27.2, System-font text length → CSS label: falsified. `AssertionError: assert {'0': '≈ 0 ch...0 chars', ...} == {'0': '≈ 0 ch...+ chars', ...} Omitting 1 identical items, use -vv to show Differing items: {'1': '≈ 0 chars'} != {'1': '≈ 1+ chars'} {'21': '≈ 0 chars'} != {'21': '≈ 16+ chars'} {'16': '≈ 0 chars'} != {'16': '≈ 16+ chars'} {'4': '≈ 0 chars'} `
+- webkit 27.2, System-font text length → CSS label: falsified. `AssertionError: assert {'0': '≈ 0 ch...0 chars', ...} == {'0': '≈ 0 ch...+ chars', ...} Omitting 1 identical items, use -vv to show Differing items: {'4': '≈ 0 chars'} != {'4': '≈ 4+ chars'} {'21': '≈ 0 chars'} != {'21': '≈ 16+ chars'} {'1': '≈ 0 chars'} != {'1': '≈ 1+ chars'} {'16': '≈ 0 chars'} !=`
 - webkit 27.2, Null result holds: line identity not observable: unsupported. `prerequisite unsupported: signature readouts did not respond (['rows≈1', 'max-line≈1'])`
 - webkit 27.2, `control-value()` is parsed: unsupported. `prerequisite unsupported: content:control-value()`
 - webkit 27.2, Range thumb anchor oracle decodes value: unsupported. `prerequisite unsupported: container-type:anchored`
@@ -101,5 +209,8 @@ Columns are the two most recent ledgered versions of each engine. `unsupported` 
 | chromium | 159.0.8154.6 | 1.65.3 | [`2026-12-10-25756c62eb0f.json`](../evidence/ledger/chromium/159.0.8154.6/2026-12-10-25756c62eb0f.json) | 2026-12-10 | 1 | run 48652335977, commit `3e61cce` |
 | firefox | 159.0 | 1.65.3 | [`2026-12-10-50b4ab54c0c1.json`](../evidence/ledger/firefox/159.0/2026-12-10-50b4ab54c0c1.json) | 2026-12-10 | 1 | run 48652335977, commit `3e61cce` |
 | webkit | 27.2 | 1.65.3 | [`2026-12-10-e405d46eff54.json`](../evidence/ledger/webkit/27.2/2026-12-10-e405d46eff54.json) | 2026-12-10 | 1 | run 48652335977, commit `3e61cce` |
+| chromium | 159.0.8154.6 | 1.65.3 | [`2026-12-10-7be4392d12ba.json`](../evidence/ledger/chromium/159.0.8154.6/2026-12-10-7be4392d12ba.json) | 2026-12-10 | 1 | run 48654259072, commit `847882b` |
+| firefox | 159.0 | 1.65.3 | [`2026-12-10-19ce4f6ab093.json`](../evidence/ledger/firefox/159.0/2026-12-10-19ce4f6ab093.json) | 2026-12-10 | 1 | run 48654259072, commit `847882b` |
+| webkit | 27.2 | 1.65.3 | [`2026-12-10-448666bf462f.json`](../evidence/ledger/webkit/27.2/2026-12-10-448666bf462f.json) | 2026-12-10 | 1 | run 48654259072, commit `847882b` |
 
 <!-- END GENERATED: evidence-ledger -->
