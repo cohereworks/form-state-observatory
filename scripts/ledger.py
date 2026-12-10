@@ -43,7 +43,12 @@ SAFE = re.compile(r'^[A-Za-z0-9._-]+$')
 # Row order and titles for the generated findings table. Unknown ids are
 # still rendered (by id) so a new probe can never be silently dropped.
 PROBES = [
-    ('cap/test_subject_pages_are_zero_javascript', 'Subject pages contain no JavaScript'),
+    ('cap/test_subject_pages_are_zero_javascript[/experiments/font-state/v2/index.html]', 'Zero JavaScript: `font-state/v2/index.html`'),
+    ('cap/test_subject_pages_are_zero_javascript[/experiments/font-state/v1/index.html]', 'Zero JavaScript: `font-state/v1/index.html`'),
+    ('cap/test_subject_pages_are_zero_javascript[/experiments/container-query/canary.html]', 'Zero JavaScript: `container-query/canary.html`'),
+    ('cap/test_subject_pages_are_zero_javascript[/experiments/geometric-oracles/live-text.html]', 'Zero JavaScript: `geometric-oracles/live-text.html`'),
+    ('cap/test_subject_pages_are_zero_javascript[/experiments/geometric-oracles/range-and-textarea.html]', 'Zero JavaScript: `geometric-oracles/range-and-textarea.html`'),
+    ('cap/test_subject_pages_are_zero_javascript[/experiments/scheduler-spa/v1/index.html]', 'Zero JavaScript: `scheduler-spa/v1/index.html`'),
     ('cap/test_metric_width_tracks_character_count', 'Text length → input width (1em-per-glyph font)'),
     ('cap/test_metric_label_decodes_character_count', 'Text length → CSS label (anchor-size + container query)'),
     ('cap/test_token_shapes_to_numeric_width[liga]', 'Known token (value set in one piece) → numeric width, `liga`'),

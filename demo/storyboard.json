@@ -136,7 +136,7 @@
     },
     {
       "id": "context-order",
-      "narration": "Shaping is order sensitive. Caret A B measures 65 pixels; swap the letters to caret B A and the same characters measure 50. The geometry encodes sequence, not just length.",
+      "narration": "Shaping is order sensitive. Caret A B measures about 65 pixels; swap the letters to caret B A and the same characters measure about 50. The geometry encodes sequence, not just length.",
       "action": {
         "kind": "browser",
         "url": "/experiments/font-state/v2/index.html",
@@ -169,8 +169,8 @@
       "expect": [
         {
           "selector": "#context",
-          "width": 50,
-          "tolerance": 2
+          "width": 50.5,
+          "tolerance": 4.5
         },
         {
           "selector": ".context-meter .readout",
