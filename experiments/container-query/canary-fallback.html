@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Container-query canary: anchor-size() fallback discrimination</title>
+<style>
+  /* Issue #2 reduction (2026-12-10). In canary.html every static case uses an
+     anchor-size() fallback equal to the expected width (140px), so an engine
+     that evaluated the container query against the fallback would still report
+     "matched". Here the fallback always disagrees with the anchored width, and
+     nothing is edited after load. No script. */
+  @font-face {font-family:ProbeMetric;src:url("../font-state/v2/generated/ProbeMetric.woff2") format("woff2");}
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; }
+  .stage { position: relative; min-height: 110px; margin: 1rem 0; border-block-end: 1px dashed #888; }
+  .source { display: block; height: 22px; background: #8884; }
+  .box { position: absolute; top: 60px; left: 0; container: observed / inline-size; border: 1px solid #888; min-height: 24px; }
+  .result::before { content: "unmatched"; }
+  @container observed (min-width: 100px) { .result::before { content: "matched"; } }
+
+  .wide .source { width: 140px; anchor-name: --wide; }
+  .wide .box { width: anchor-size(--wide width, 20px); }      /* anchored 140px, fallback 20px: expect matched */
+  .narrow .source { width: 20px; anchor-name: --narrow; }
+  .narrow .box { width: anchor-size(--narrow width, 140px); } /* anchored 20px, fallback 140px: expect unmatched */
+  .input .source { anchor-name: --input; field-sizing: content; width: auto; min-width: 0; max-width: none; height: auto; padding: 0; border: 0; font: 16px/1 ProbeMetric, monospace; }
+  .input .box { width: anchor-size(--input width, 0px); }     /* input is 8 glyphs = 128px, never edited: expect matched */
+</style>
+<h1>Container-query canary: anchored width against a disagreeing fallback</h1>
+<p>Expected readouts, top to bottom: matched, unmatched, matched. All state is native CSS; no script; nothing is edited.</p>
+<section class="stage wide"><h2>Anchor 140px, fallback 20px</h2><span class="source"></span><div class="box"><span class="result" id="wideAnchor"></span></div></section>
+<section class="stage narrow"><h2>Anchor 20px, fallback 140px</h2><span class="source"></span><div class="box"><span class="result" id="narrowAnchor"></span></div></section>
+<section class="stage input"><h2>Unedited input anchor (8 glyphs), fallback 0px</h2><input class="source" value="ABCDEFGH" readonly aria-label="Unedited geometry source"><div class="box"><span class="result" id="inputAnchor"></span></div></section>
+</html>

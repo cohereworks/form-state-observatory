@@ -1,11 +1,36 @@
 name: Browser evidence
+# Ordinary CI and the technical release gate (release.yml calls this workflow).
+# Read-only on every trigger: pull requests from forks get no write token and
+# no secrets. Nothing here commits; the ledger job only uploads an artifact.
 on:
   push:
   pull_request:
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
+env:
+  # Fixed font timestamps make the generated probe fonts byte-reproducible.
+  SOURCE_DATE_EPOCH: '1760400000'
 jobs:
+  static:
+    name: Ledger, findings, and release metadata
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Evidence ledger is intact
+        run: python3 scripts/ledger.py verify
+      - name: Generated findings section is up to date
+        run: python3 scripts/ledger.py render --check
+      - name: Declared engine pins versus ledger
+        run: python3 scripts/ledger.py status
+      - name: License and delivery decisions (report only)
+        run: python3 scripts/license_gate.py --warn
+
   probe:
     name: Playwright / ${{ matrix.browser }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
@@ -26,12 +51,11 @@ jobs:
         run: |
           python experiments/font-state/v2/generate_fonts.py
           cp -r experiments/font-state/v2/generated experiments/font-state/v1/generated
-      - name: Verify generated font tables
-        run: pytest -q tests/test_fonts.py
-      - name: Run browser evidence capture
+      - name: Run gates and browser evidence capture
         env:
           BROWSER: ${{ matrix.browser }}
           CI: 'true'
+          ENGINE_PINS: enforce
         run: |
           python -m http.server 8765 --bind 127.0.0.1 > server.log 2>&1 &
           SERVER_PID=$!
@@ -45,10 +69,15 @@ jobs:
               except Exception: time.sleep(.25)
           else: raise RuntimeError('server not ready')
           PY
-          pytest -q tests/test_browser.py --browser "$BROWSER"
+          pytest -q tests --browser "$BROWSER" -rxs
       - name: Publish per-engine observations
         if: always()
         run: python scripts/summarize_evidence.py artifacts/${{ matrix.browser }}/evidence.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Record the narrated demo (demo engine only)
+        if: matrix.browser == 'chromium'
+        run: |
+          sudo apt-get update -qq > /dev/null && sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core > /dev/null || echo "ffmpeg unavailable; captions stay in narration.srt"
+          python demo/run_demo.py --out artifacts/demo
       - name: Preserve evidence regardless of result
         if: always()
         uses: actions/upload-artifact@v4
@@ -58,4 +87,27 @@ jobs:
             artifacts/
             server.log
           if-no-files-found: warn
+          retention-days: 30
+
+  ledger-preview:
+    name: Ledger update (artifact only)
+    needs: probe
+    if: always()
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: browser-evidence-*
+          path: incoming
+      - name: Build the ledger update this run would append
+        run: bash scripts/ledger_update.sh incoming
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ledger-update
+          path: ledger-update/
           retention-days: 30

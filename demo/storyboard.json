@@ -1,0 +1,770 @@
+{
+  "schema": "cohere/demo-storyboard@1",
+  "title": "Form-State Observatory: what a browser can express from form state without JavaScript",
+  "engine": "chromium",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "scenes": [
+    {
+      "id": "zero-js-substrate",
+      "narration": "This is the Form-State Observatory. Every page under test is plain HTML and CSS with no script element. Form controls hold the state, and CSS observes it. Playwright only types, clicks, and measures.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/font-state/v2/index.html",
+        "steps": []
+      },
+      "expect": [
+        {
+          "count": "script",
+          "equals": 0
+        },
+        {
+          "count": "#metric",
+          "equals": 1
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_subject_pages_are_zero_javascript"
+      ]
+    },
+    {
+      "id": "metric-count",
+      "narration": "A probe font gives every character a one em advance. Typing three characters makes the input 48 pixels wide, and a container query on an anchor-sized meter labels that width as three glyphs. CSS never reads the value.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/font-state/v2/index.html",
+        "steps": [
+          {
+            "do": "fill",
+            "selector": "#metric",
+            "value": "ABC"
+          }
+        ],
+        "focus": "#metric"
+      },
+      "expect": [
+        {
+          "selector": "#metric",
+          "width": 48,
+          "tolerance": 2
+        },
+        {
+          "selector": ".metric-meter .readout",
+          "pseudo": "::before",
+          "content": "3 glyphs"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_metric_width_tracks_character_count",
+        "tests/test_capabilities.py::test_metric_label_decodes_character_count",
+        "tests/test_capabilities.py::test_typed_keystrokes_drive_metric_and_context_geometry"
+      ]
+    },
+    {
+      "id": "token-liga",
+      "narration": "A ligature in a second probe font collapses the word BOB into one glyph that is twelve ems wide. Inserted in one piece, the text becomes a number: 144 pixels, decoded by CSS as BOB. Typed key by key, the ledger shows this does not hold in every engine.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/font-state/v2/index.html",
+        "steps": [
+          {
+            "do": "paste",
+            "selector": "#token",
+            "value": "BOB"
+          },
+          {
+            "do": "blur",
+            "selector": "#token"
+          }
+        ],
+        "focus": "#token"
+      },
+      "expect": [
+        {
+          "selector": "#token",
+          "width": 144,
+          "tolerance": 2
+        },
+        {
+          "selector": ".token-meter .readout",
+          "pseudo": "::before",
+          "content": "decoded: BOB (12em)"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_token_shapes_to_numeric_width",
+        "tests/test_capabilities.py::test_token_label_decodes_name"
+      ]
+    },
+    {
+      "id": "token-calt",
+      "narration": "The same mapping works through contextual alternates instead of ligatures, so the effect does not depend on one OpenType feature. CAROL, inserted in one piece, shapes to sixteen ems.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/font-state/v2/index.html",
+        "steps": [
+          {
+            "do": "paste",
+            "selector": "#token-calt",
+            "value": "CAROL"
+          },
+          {
+            "do": "blur",
+            "selector": "#token-calt"
+          }
+        ],
+        "focus": "#token-calt"
+      },
+      "expect": [
+        {
+          "selector": "#token-calt",
+          "width": 192,
+          "tolerance": 2
+        },
+        {
+          "selector": ".token-calt-meter .readout",
+          "pseudo": "::before",
+          "content": "CAROL: 16em"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_token_shapes_to_numeric_width",
+        "tests/test_capabilities.py::test_token_label_decodes_name"
+      ]
+    },
+    {
+      "id": "context-order",
+      "narration": "Shaping is order sensitive. Caret A B measures about 65 pixels; swap the letters to caret B A and the same characters measure about 50. The geometry encodes sequence, not just length.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/font-state/v2/index.html",
+        "steps": [
+          {
+            "do": "fill",
+            "selector": "#context",
+            "value": "^AB"
+          },
+          {
+            "do": "blur",
+            "selector": "#context"
+          },
+          {
+            "do": "wait",
+            "ms": 300
+          },
+          {
+            "do": "fill",
+            "selector": "#context",
+            "value": "^BA"
+          },
+          {
+            "do": "blur",
+            "selector": "#context"
+          }
+        ],
+        "focus": "#context"
+      },
+      "expect": [
+        {
+          "selector": "#context",
+          "width": 50.5,
+          "tolerance": 4.5
+        },
+        {
+          "selector": ".context-meter .readout",
+          "pseudo": "::before",
+          "content": "decoded: ^BA = 5em"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_context_shaping_is_order_sensitive",
+        "tests/test_capabilities.py::test_context_label_decodes_order"
+      ]
+    },
+    {
+      "id": "radio-address",
+      "narration": "Here the text never changes. A radio button, seen through the has selector, sets a variable font axis, and the font keeps only the addressed character's width. Address two selects B: 108 pixels.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/font-state/v2/index.html",
+        "steps": [
+          {
+            "do": "check",
+            "selector": "#addr-2"
+          }
+        ],
+        "focus": ".address-panel"
+      },
+      "expect": [
+        {
+          "selector": "#address-manual",
+          "value": "^ABC"
+        },
+        {
+          "selector": "#address-manual",
+          "width": 108,
+          "tolerance": 2
+        },
+        {
+          "selector": ".address-manual-meter .readout",
+          "pseudo": "::before",
+          "content": "ADDR=2: character B (9em)"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_radio_selects_variable_font_address",
+        "tests/test_capabilities.py::test_address_label_decodes_selected_character"
+      ]
+    },
+    {
+      "id": "scroll-address",
+      "narration": "Scroll position can drive the same axis. Scrolling this strip to its end moves a scroll timeline, fills the progress bar, and moves the address from the first character to the third. Engines without scroll timelines report this as unsupported, not as failed.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/font-state/v2/index.html",
+        "steps": [
+          {
+            "do": "scroll",
+            "selector": ".v2-scrollbox",
+            "fraction": 1
+          }
+        ],
+        "focus": ".v2-scroll-scope"
+      },
+      "expect": [
+        {
+          "selector": "#address-scroll-v2",
+          "width": 156,
+          "tolerance": 2
+        },
+        {
+          "selector": ".v2-progress > div",
+          "width": 544,
+          "tolerance": 2
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_scroll_timeline_drives_progress",
+        "tests/test_capabilities.py::test_scroll_drives_font_axis_address"
+      ]
+    },
+    {
+      "id": "canary-static",
+      "narration": "These canaries separate the ingredients. An ordinary container, an absolutely positioned one, anchor positioning, anchor-derived width, and both together: all five static queries match.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/container-query/canary.html",
+        "steps": []
+      },
+      "expect": [
+        {
+          "selector": "#ordinary",
+          "pseudo": "::before",
+          "content": "matched"
+        },
+        {
+          "selector": "#absolute",
+          "pseudo": "::before",
+          "content": "matched"
+        },
+        {
+          "selector": "#anchorPosition",
+          "pseudo": "::before",
+          "content": "matched"
+        },
+        {
+          "selector": "#anchorWidth",
+          "pseudo": "::before",
+          "content": "matched"
+        },
+        {
+          "selector": "#anchorBoth",
+          "pseudo": "::before",
+          "content": "matched"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_static_container_queries_match"
+      ]
+    },
+    {
+      "id": "canary-dynamic",
+      "narration": "The dynamic case is the fragile one. Typing changes the input width, the anchored box follows, and the container query must re-evaluate. In this engine it flips to matched. The ledger records, per engine version, where the query stays stale even though the width moved.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/container-query/canary.html",
+        "steps": [
+          {
+            "do": "fill",
+            "selector": "#dynamicSource",
+            "value": "A"
+          },
+          {
+            "do": "wait",
+            "ms": 300
+          },
+          {
+            "do": "fill",
+            "selector": "#dynamicSource",
+            "value": "ABCDEFGH"
+          }
+        ],
+        "focus": "#dynamicSource"
+      },
+      "expect": [
+        {
+          "selector": "#dynamicResult",
+          "pseudo": "::before",
+          "content": "matched"
+        },
+        {
+          "selector": "#dynamicSource",
+          "width": 128,
+          "tolerance": 2
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_dynamic_anchor_sized_container_query_invalidates"
+      ]
+    },
+    {
+      "id": "live-text-length",
+      "narration": "No custom font is needed for length. With a system monospace font, four typed characters are reported as four or more. The decoder is finite and stops counting at sixteen.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/geometric-oracles/live-text.html",
+        "steps": [
+          {
+            "do": "fill",
+            "selector": "#scalar",
+            "value": "abcd"
+          }
+        ],
+        "focus": "#scalar"
+      },
+      "expect": [
+        {
+          "selector": ".scalar-readout",
+          "pseudo": "::after",
+          "content": "≈ 4+ chars"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_live_text_length_readout"
+      ]
+    },
+    {
+      "id": "textarea-rows",
+      "narration": "A textarea that sizes to its content exposes how many lines it holds. Three names on three lines read back as three or more rows.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/geometric-oracles/live-text.html",
+        "steps": [
+          {
+            "do": "fill",
+            "selector": "#list",
+            "value": "Alice\nBob\nCarol"
+          }
+        ],
+        "focus": "#list"
+      },
+      "expect": [
+        {
+          "selector": ".list-readout",
+          "pseudo": "::after",
+          "content": "≈ 3+ rows"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_textarea_row_count_readout"
+      ]
+    },
+    {
+      "id": "line-identity-bound",
+      "narration": "This is the boundary. CSS sees the number of rows and the longest line, nothing else. Reverse the two lines and every readout is identical. Which line is which stays invisible, so no line can be addressed.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/geometric-oracles/live-text.html",
+        "steps": [
+          {
+            "do": "fill",
+            "selector": "#signature",
+            "value": "aaa\nbbbbbb"
+          },
+          {
+            "do": "wait",
+            "ms": 300
+          },
+          {
+            "do": "fill",
+            "selector": "#signature",
+            "value": "bbbbbb\naaa"
+          }
+        ],
+        "focus": "#signature"
+      },
+      "expect": [
+        {
+          "selector": ".sig-lines",
+          "pseudo": "::after",
+          "content": "rows≥2"
+        },
+        {
+          "selector": ".sig-width",
+          "pseudo": "::after",
+          "content": "max-line≥6"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_textarea_line_identity_is_not_observable"
+      ]
+    },
+    {
+      "id": "scheduler-place",
+      "narration": "The portable part of this became a small scheduler with no script at all. Open post one, choose Thursday afternoon, and the card moves to that cell of the week. The radio buttons are the data model.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/scheduler-spa/v1/index.html",
+        "steps": [
+          {
+            "do": "check",
+            "selector": "#sel-1"
+          },
+          {
+            "do": "check",
+            "selector": "#post-1 .day [value=\"thu\"]"
+          },
+          {
+            "do": "check",
+            "selector": "#post-1 .time [value=\"pm\"]"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "selector": "#post-1",
+          "style": "gridColumnStart",
+          "equals": "5"
+        },
+        {
+          "selector": "#post-1",
+          "style": "gridRowStart",
+          "equals": "6"
+        },
+        {
+          "selector": "#post-1 .editor",
+          "style": "display",
+          "equals": "block"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_scheduler_day_and_time_radios_place_card"
+      ]
+    },
+    {
+      "id": "scheduler-editor",
+      "narration": "One radio group decides which editor is open, so opening post two closes any other, and Close editor closes them all.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/scheduler-spa/v1/index.html",
+        "steps": [
+          {
+            "do": "check",
+            "selector": "#sel-2"
+          },
+          {
+            "do": "wait",
+            "ms": 300
+          },
+          {
+            "do": "check",
+            "selector": "#sel-none"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "selector": "#post-2 .editor",
+          "style": "display",
+          "equals": "none"
+        },
+        {
+          "selector": "#post-1 .editor",
+          "style": "display",
+          "equals": "none"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_scheduler_selection_opens_exactly_one_editor"
+      ]
+    },
+    {
+      "id": "scheduler-drafts-count",
+      "narration": "Unchecking Scheduled drops the post into the drafts row, and the status line, built from sibling selectors, goes from three ready posts to two.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/scheduler-spa/v1/index.html",
+        "steps": [
+          {
+            "do": "check",
+            "selector": "#sel-1"
+          },
+          {
+            "do": "uncheck",
+            "selector": "#on-1"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "selector": "#post-1",
+          "style": "gridRowStart",
+          "equals": "10"
+        },
+        {
+          "selector": "#summary",
+          "pseudo": "::before",
+          "content": "Scheduled posts ready: 2 of 4"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_scheduler_unscheduled_post_moves_to_drafts_and_count_drops"
+      ]
+    },
+    {
+      "id": "scheduler-validity",
+      "narration": "Native validation is state too. Clear a post's text and the required field turns invalid: the card is flagged as needing text and no longer counts as ready.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/scheduler-spa/v1/index.html",
+        "steps": [
+          {
+            "do": "fill",
+            "selector": "#text-2",
+            "value": ""
+          }
+        ],
+        "focus": "#post-2"
+      },
+      "expect": [
+        {
+          "selector": "#post-2 .chan",
+          "pseudo": "::after",
+          "content": " (needs text)"
+        },
+        {
+          "selector": "#summary",
+          "pseudo": "::before",
+          "content": "Scheduled posts ready: 2 of 4"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_scheduler_empty_text_is_flagged_and_not_counted"
+      ]
+    },
+    {
+      "id": "scheduler-channels",
+      "narration": "A select chooses the channel and relabels the card. Channel checkboxes act as filters: hide Photo and both photo posts disappear.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/scheduler-spa/v1/index.html",
+        "steps": [
+          {
+            "do": "check",
+            "selector": "#sel-3"
+          },
+          {
+            "do": "select",
+            "selector": "#chan-3",
+            "value": "photo"
+          },
+          {
+            "do": "uncheck",
+            "selector": "#show-photo"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "selector": "#post-3 .chan",
+          "pseudo": "::before",
+          "content": "Photo"
+        },
+        {
+          "selector": "#post-2",
+          "style": "display",
+          "equals": "none"
+        },
+        {
+          "selector": "#post-3",
+          "style": "display",
+          "equals": "none"
+        },
+        {
+          "selector": "#post-1",
+          "style": "display",
+          "equals": "block"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_scheduler_channel_select_relabels_and_filter_hides"
+      ]
+    },
+    {
+      "id": "scheduler-list-view",
+      "narration": "Switching the view radio re-projects the same controls as an agenda, ordered by day and time, with drafts last. Only the visual order changes; focus order still follows the document.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/scheduler-spa/v1/index.html",
+        "steps": [
+          {
+            "do": "check",
+            "selector": "#view-list"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "selector": "#board",
+          "style": "display",
+          "equals": "flex"
+        },
+        {
+          "selector": "#post-1",
+          "style": "order",
+          "equals": "1"
+        },
+        {
+          "selector": "#post-2",
+          "style": "order",
+          "equals": "6"
+        },
+        {
+          "selector": "#post-4",
+          "style": "order",
+          "equals": "20"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_scheduler_list_view_orders_by_day_and_time"
+      ]
+    },
+    {
+      "id": "scheduler-reset",
+      "narration": "Because everything is form state, the browser's own reset button restores the whole week. What this version cannot do is stated on the page: no fifth post, no copying of post text, no saving.",
+      "action": {
+        "kind": "browser",
+        "url": "/experiments/scheduler-spa/v1/index.html",
+        "steps": [
+          {
+            "do": "check",
+            "selector": "#sel-1"
+          },
+          {
+            "do": "uncheck",
+            "selector": "#on-1"
+          },
+          {
+            "do": "check",
+            "selector": "#view-list"
+          },
+          {
+            "do": "click",
+            "selector": "#reset"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "selector": "#board",
+          "style": "display",
+          "equals": "grid"
+        },
+        {
+          "selector": "#post-1",
+          "style": "gridRowStart",
+          "equals": "2"
+        },
+        {
+          "selector": "#summary",
+          "pseudo": "::before",
+          "content": "Scheduled posts ready: 3 of 4"
+        }
+      ],
+      "defended_by": [
+        "tests/test_capabilities.py::test_scheduler_reset_restores_default_week"
+      ]
+    },
+    {
+      "id": "fonts-from-source",
+      "narration": "The probe fonts are not shipped as binaries. They are generated from source, and with a fixed source date the bytes are identical on every build.",
+      "action": {
+        "kind": "command",
+        "argv": [
+          "python3",
+          "experiments/font-state/v2/generate_fonts.py"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "stdoutContains": [
+          "generated/ProbeMetric.woff2",
+          "generated/ProbeAddress.woff2"
+        ]
+      },
+      "defended_by": [
+        "tests/test_fonts.py::test_generated_font_tables",
+        "tests/test_fonts.py::test_font_generation_is_byte_reproducible"
+      ]
+    },
+    {
+      "id": "engine-ledger",
+      "narration": "Every result is tied to an engine version. This command compares the declared Playwright and engine pins with the in-repository ledger and summarizes what was observed, falsified, or unsupported in each engine.",
+      "action": {
+        "kind": "command",
+        "argv": [
+          "python3",
+          "scripts/ledger.py",
+          "status"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "stdoutContains": [
+          "declared pin",
+          "chromium",
+          "firefox",
+          "webkit"
+        ]
+      },
+      "defended_by": [
+        "tests/test_ledger.py::test_status_reports_every_declared_engine",
+        "tests/test_ledger.py::test_ledger_verifies"
+      ]
+    },
+    {
+      "id": "findings-current",
+      "narration": "The findings document carries a table generated from that ledger. When browsers move on, a scheduled rerun adds entries and this check fails until the table is rebuilt, so the write-up cannot silently go stale.",
+      "action": {
+        "kind": "command",
+        "argv": [
+          "python3",
+          "scripts/ledger.py",
+          "render",
+          "--check"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "stdoutContains": [
+          "up to date"
+        ]
+      },
+      "defended_by": [
+        "tests/test_ledger.py::test_findings_section_is_current"
+      ]
+    }
+  ]
+}

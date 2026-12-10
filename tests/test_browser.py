@@ -7,13 +7,19 @@ import json
 import os
 import platform
 import hashlib
+from datetime import datetime, timezone
+from importlib import metadata
 from pathlib import Path
+
+import sys
 
 import pytest
 from playwright.sync_api import sync_playwright
 
 BASE_URL = os.environ.get('PROBE_BASE_URL', 'http://127.0.0.1:8765')
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from ledger import apparatus_hash  # noqa: E402  (standard-library helper; hashes pages and tests)
 
 
 def snapshot(page, selector, meter=None):
@@ -48,6 +54,10 @@ def test_browser_observations(browser_name):
     out = ROOT / 'artifacts' / browser_name
     out.mkdir(parents=True, exist_ok=True)
     report = {'browser':browser_name, 'cases':{}, 'consoleErrors':[], 'runtime':{}, 'sourceCommit':os.getenv('GITHUB_SHA'), 'operatingSystem':platform.platform()}
+    # Ledger metadata: when this ran and with which Playwright build (see scripts/ledger.py).
+    report['capturedAt'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    report['playwrightVersion'] = metadata.version('playwright')
+    report['apparatusHash'] = apparatus_hash()
     with sync_playwright() as playwright:
         try:
             browser = getattr(playwright, browser_name).launch(headless=True)

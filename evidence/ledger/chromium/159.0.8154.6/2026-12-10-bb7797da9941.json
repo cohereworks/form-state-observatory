@@ -1,0 +1,1165 @@
+{
+  "apparatus": {
+    "fontAssets": {
+      "ProbeAddress.woff2": "5e8a6129bf7e55d9aaf5786aca74266590098262c64b705823cb74ac5452189f",
+      "ProbeContext.woff2": "fdde3b81028b43142cd3bd7ef471626ebee5d9cbbdec6136bd60833870c4afbf",
+      "ProbeMetric.woff2": "9beffe2b57ec39c1f40ff715c71d46fc89375a1117dc5301c7f276b7d6f459ae",
+      "ProbeToken.woff2": "2f3ec263b33bf36ae65ce589dbbb00725cfd70a0c3f86770921052ae4bb0cd69",
+      "ProbeTokenContext.woff2": "7002fc738f86ca876461fbab6296e23aa8ae645c7cfd8b72bbd347ebea264681"
+    },
+    "hash": "5800bda8c7b7521979ee517a1a3ef2bac09aa13ec73cd872bb9a40066c968ef1"
+  },
+  "capturedAt": "2026-12-10T22:10:16Z",
+  "consoleErrors": [],
+  "engine": "chromium",
+  "engineVersion": "159.0.8154.6",
+  "measurements": {
+    "capabilities": {
+      "tests/test_capabilities.py::test_address_label_decodes_selected_character": {
+        "labels": {
+          "1": "ADDR=1: character A (5em)",
+          "2": "ADDR=2: character B (9em)",
+          "3": "ADDR=3: character C (13em)"
+        }
+      },
+      "tests/test_capabilities.py::test_container_query_follows_unedited_input_anchor": {
+        "case": {
+          "boxWidth": 128,
+          "label": "matched"
+        }
+      },
+      "tests/test_capabilities.py::test_container_query_uses_anchored_width_not_fallback": {
+        "cases": {
+          "narrowAnchor": {
+            "boxWidth": 20,
+            "label": "unmatched"
+          },
+          "wideAnchor": {
+            "boxWidth": 140,
+            "label": "matched"
+          }
+        }
+      },
+      "tests/test_capabilities.py::test_context_label_decodes_order": {
+        "labels": {
+          "^AB": "decoded: ^AB = 6.5em",
+          "^BA": "decoded: ^BA = 5em"
+        }
+      },
+      "tests/test_capabilities.py::test_context_shaping_is_order_sensitive": {
+        "widths": {
+          "^AB": 68,
+          "^ABC": 309,
+          "^BA": 53,
+          "^CBA": 159
+        }
+      },
+      "tests/test_capabilities.py::test_dynamic_anchor_sized_container_query_invalidates": {
+        "series": [
+          {
+            "containerWidth": 16,
+            "label": "unmatched",
+            "value": "A"
+          },
+          {
+            "containerWidth": 128,
+            "label": "matched",
+            "value": "ABCDEFGH"
+          },
+          {
+            "containerWidth": 16,
+            "label": "unmatched",
+            "value": "A"
+          }
+        ]
+      },
+      "tests/test_capabilities.py::test_legacy_scroll_font_size_composition": {
+        "tokenWidth": {
+          "0": 64,
+          "1": 160
+        }
+      },
+      "tests/test_capabilities.py::test_live_text_length_readout": {
+        "labels": {
+          "0": "≈ 0 chars",
+          "1": "≈ 1+ chars",
+          "16": "≈ 16+ chars",
+          "21": "≈ 16+ chars",
+          "4": "≈ 4+ chars"
+        }
+      },
+      "tests/test_capabilities.py::test_meter_labels_decode_at_initial_load": {
+        "labels": {
+          "address 1": "ADDR=1: character A (5em)",
+          "context ^AB": "decoded: ^AB = 6.5em",
+          "metric HELLO": "5 glyphs",
+          "token ALICE": "decoded: ALICE (8em)"
+        }
+      },
+      "tests/test_capabilities.py::test_metric_label_decodes_character_count": {
+        "labels": {
+          "A": "1 glyph",
+          "ABC": "3 glyphs",
+          "ABCDEFGH": "8 glyphs"
+        }
+      },
+      "tests/test_capabilities.py::test_metric_width_tracks_character_count": {
+        "widths": {
+          "A": 16,
+          "ABCD": 64,
+          "ABCDEFGH": 128
+        }
+      },
+      "tests/test_capabilities.py::test_radio_selects_variable_font_address": {
+        "widths": {
+          "1": 60,
+          "2": 108,
+          "3": 156
+        }
+      },
+      "tests/test_capabilities.py::test_range_thumb_anchor_oracle_decodes_value": {
+        "labels": {
+          "0": "30 minutes",
+          "1": "30 minutes",
+          "2": "30 minutes",
+          "3": "30 minutes",
+          "4": "30 minutes"
+        }
+      },
+      "tests/test_capabilities.py::test_scheduler_channel_select_relabels_and_filter_hides": {
+        "hidden": [
+          "block",
+          "none",
+          "none",
+          "block"
+        ],
+        "relabeled": "Photo",
+        "shown": [
+          "block",
+          "block",
+          "block",
+          "block"
+        ]
+      },
+      "tests/test_capabilities.py::test_scheduler_day_and_time_radios_place_card": {
+        "after": {
+          "channel": "Microblog",
+          "column": "4",
+          "display": "block",
+          "editor": "block",
+          "row": "6"
+        },
+        "before": {
+          "channel": "Microblog",
+          "column": "2",
+          "display": "block",
+          "editor": "none",
+          "row": "2"
+        }
+      },
+      "tests/test_capabilities.py::test_scheduler_empty_text_is_flagged_and_not_counted": {
+        "cleared": [
+          "none",
+          "Scheduled posts ready: 3 of 4"
+        ],
+        "flagged": [
+          " (needs text)",
+          "Scheduled posts ready: 2 of 4"
+        ]
+      },
+      "tests/test_capabilities.py::test_scheduler_list_view_orders_by_day_and_time": {
+        "board": "flex",
+        "boardAfter": "grid",
+        "order": [
+          "1",
+          "6",
+          "9",
+          "20"
+        ],
+        "top": [
+          185.4375,
+          267.375,
+          349.3125,
+          431.25
+        ]
+      },
+      "tests/test_capabilities.py::test_scheduler_reset_restores_default_week": {
+        "summaryChanged": "Scheduled posts ready: 1 of 4",
+        "summaryRestored": "Scheduled posts ready: 3 of 4"
+      },
+      "tests/test_capabilities.py::test_scheduler_selection_opens_exactly_one_editor": {
+        "editors": {
+          "sel-2": [
+            "none",
+            "block",
+            "none",
+            "none"
+          ],
+          "sel-3": [
+            "none",
+            "none",
+            "block",
+            "none"
+          ],
+          "sel-none": [
+            "none",
+            "none",
+            "none",
+            "none"
+          ]
+        }
+      },
+      "tests/test_capabilities.py::test_scheduler_unscheduled_post_moves_to_drafts_and_count_drops": {
+        "end": [
+          "10",
+          "Scheduled posts ready: 2 of 4"
+        ],
+        "start": [
+          "2",
+          "13",
+          "Scheduled posts ready: 3 of 4"
+        ]
+      },
+      "tests/test_capabilities.py::test_scroll_drives_font_axis_address": {
+        "addressWidth": {
+          "0": 48,
+          "1": 156
+        }
+      },
+      "tests/test_capabilities.py::test_scroll_timeline_drives_progress": {
+        "progressWidth": {
+          "0": 0,
+          "0.5": 180.65625,
+          "1": 542
+        }
+      },
+      "tests/test_capabilities.py::test_static_container_queries_match": {
+        "labels": {
+          "absolute": "matched",
+          "anchorBoth": "matched",
+          "anchorPosition": "matched",
+          "anchorWidth": "matched",
+          "ordinary": "matched"
+        }
+      },
+      "tests/test_capabilities.py::test_textarea_anchored_fallback_oracle_decodes_rows": {
+        "labels": {
+          "1": "1",
+          "2": "1",
+          "3": "1",
+          "4": "1",
+          "5": "1"
+        }
+      },
+      "tests/test_capabilities.py::test_textarea_line_identity_is_not_observable": {
+        "signatures": {
+          "aaa\nbbbbbb": [
+            "rows≥2",
+            "max-line≥6",
+            65.03125,
+            "48px"
+          ],
+          "bbbbbb\naaa": [
+            "rows≥2",
+            "max-line≥6",
+            65.03125,
+            "48px"
+          ],
+          "xyz\nqrstuv": [
+            "rows≥2",
+            "max-line≥6",
+            65.03125,
+            "48px"
+          ]
+        }
+      },
+      "tests/test_capabilities.py::test_textarea_row_count_readout": {
+        "labels": {
+          "1": "≈ 1 row",
+          "1 long line": "≈ 1 row",
+          "10": "≈ 8+ rows",
+          "2": "≈ 2+ rows",
+          "3": "≈ 3+ rows",
+          "5": "≈ 5+ rows"
+        }
+      },
+      "tests/test_capabilities.py::test_token_label_decodes_name[calt]": {
+        "labels": {
+          "ALICE": "ALICE: 8em",
+          "BOB": "BOB: 12em",
+          "CAROL": "CAROL: 16em",
+          "DAVE": "DAVE: 20em"
+        }
+      },
+      "tests/test_capabilities.py::test_token_label_decodes_name[liga]": {
+        "labels": {
+          "ALICE": "decoded: ALICE (8em)",
+          "BOB": "decoded: BOB (12em)",
+          "CAROL": "decoded: CAROL (16em)",
+          "DAVE": "decoded: DAVE (20em)"
+        }
+      },
+      "tests/test_capabilities.py::test_token_shapes_to_numeric_width[calt]": {
+        "widths": {
+          "ALICE": 96,
+          "BOB": 144,
+          "CAROL": 192,
+          "DAVE": 240
+        }
+      },
+      "tests/test_capabilities.py::test_token_shapes_to_numeric_width[liga]": {
+        "widths": {
+          "ALICE": 96,
+          "BOB": 144,
+          "CAROL": 192,
+          "DAVE": 240
+        }
+      },
+      "tests/test_capabilities.py::test_token_typed_key_by_key_shapes_to_numeric_width[calt]": {
+        "widths": {
+          "ALICE": 60,
+          "BOB": 36,
+          "CAROL": 60,
+          "DAVE": 48
+        }
+      },
+      "tests/test_capabilities.py::test_token_typed_key_by_key_shapes_to_numeric_width[liga]": {
+        "widths": {
+          "ALICE": 60,
+          "BOB": 36,
+          "CAROL": 60,
+          "DAVE": 48
+        }
+      },
+      "tests/test_capabilities.py::test_typed_keystrokes_drive_metric_and_context_geometry": {
+        "widths": {
+          "ABC": 48,
+          "^ABC": 309,
+          "^BA": 53
+        }
+      },
+      "tests/test_capabilities.py::test_v2_probe_inputs_are_pointer_reachable": {
+        "hitAtCenter": {
+          "#address-manual": "input",
+          "#context": "readout",
+          "#metric": "meter metric-meter",
+          "#token": "readout",
+          "#token-calt": "readout"
+        }
+      }
+    },
+    "evidenceCases": {
+      "containerQueryCanary": {
+        "probes": {
+          "absolute": {
+            "boxWidth": 140,
+            "containerType": "inline-size",
+            "matched": true,
+            "pseudoContent": "\"matched\""
+          },
+          "anchorBoth": {
+            "boxWidth": 140,
+            "containerType": "inline-size",
+            "matched": true,
+            "pseudoContent": "\"matched\""
+          },
+          "anchorPosition": {
+            "boxWidth": 140,
+            "containerType": "inline-size",
+            "matched": true,
+            "pseudoContent": "\"matched\""
+          },
+          "anchorWidth": {
+            "boxWidth": 140,
+            "containerType": "inline-size",
+            "matched": true,
+            "pseudoContent": "\"matched\""
+          },
+          "ordinary": {
+            "boxWidth": 140,
+            "containerType": "inline-size",
+            "matched": true,
+            "pseudoContent": "\"matched\""
+          }
+        },
+        "syntaxSupported": true
+      },
+      "context": {
+        "^": {
+          "decode": "\"decoded: ^ sentinel only\"",
+          "fontFamily": "ProbeContext",
+          "fontLoaded": true,
+          "fontSize": "10px",
+          "inputHeight": 12,
+          "inputWidth": 21,
+          "meterWidth": 21,
+          "variations": "normal"
+        },
+        "^A": {
+          "decode": "\"decoded: ^A = 2.5em\"",
+          "fontFamily": "ProbeContext",
+          "fontLoaded": true,
+          "fontSize": "10px",
+          "inputHeight": 12,
+          "inputWidth": 27,
+          "meterWidth": 27,
+          "variations": "normal"
+        },
+        "^AB": {
+          "decode": "\"decoded: ^AB = 6.5em\"",
+          "fontFamily": "ProbeContext",
+          "fontLoaded": true,
+          "fontSize": "10px",
+          "inputHeight": 12,
+          "inputWidth": 68,
+          "meterWidth": 68,
+          "variations": "normal"
+        },
+        "^ABC": {
+          "decode": "\"decoded: ^ABC = 30.5em\"",
+          "fontFamily": "ProbeContext",
+          "fontLoaded": true,
+          "fontSize": "10px",
+          "inputHeight": 12,
+          "inputWidth": 309,
+          "meterWidth": 309,
+          "variations": "normal"
+        },
+        "^BA": {
+          "decode": "\"decoded: ^BA = 5em\"",
+          "fontFamily": "ProbeContext",
+          "fontLoaded": true,
+          "fontSize": "10px",
+          "inputHeight": 12,
+          "inputWidth": 53,
+          "meterWidth": 53,
+          "variations": "normal"
+        },
+        "^CBA": {
+          "decode": "\"decoded: ^CBA = 15.5em\"",
+          "fontFamily": "ProbeContext",
+          "fontLoaded": true,
+          "fontSize": "10px",
+          "inputHeight": 12,
+          "inputWidth": 159,
+          "meterWidth": 159,
+          "variations": "normal"
+        }
+      },
+      "contextOrder": {
+        "AB": 68,
+        "BA": 53,
+        "classification": "observed"
+      },
+      "dynamicContainerInvalidation": {
+        "cssResponded": true,
+        "series": [
+          {
+            "classification": "\"unmatched\"",
+            "containerWidth": 16,
+            "sourceValue": "A",
+            "sourceWidth": 16
+          },
+          {
+            "classification": "\"matched\"",
+            "containerWidth": 128,
+            "sourceValue": "ABCDEFGH",
+            "sourceWidth": 128
+          },
+          {
+            "classification": "\"unmatched\"",
+            "containerWidth": 16,
+            "sourceValue": "A",
+            "sourceWidth": 16
+          }
+        ],
+        "widthResponded": true
+      },
+      "manualAddress": {
+        "1": {
+          "decode": "\"ADDR=1: character A (5em)\"",
+          "fontFamily": "ProbeAddress",
+          "fontLoaded": true,
+          "fontSize": "12px",
+          "inputHeight": 14,
+          "inputWidth": 60,
+          "meterWidth": 60,
+          "variations": "\"ADDR\" 1"
+        },
+        "2": {
+          "decode": "\"ADDR=2: character B (9em)\"",
+          "fontFamily": "ProbeAddress",
+          "fontLoaded": true,
+          "fontSize": "12px",
+          "inputHeight": 14,
+          "inputWidth": 108,
+          "meterWidth": 108,
+          "variations": "\"ADDR\" 2"
+        },
+        "3": {
+          "decode": "\"ADDR=3: character C (13em)\"",
+          "fontFamily": "ProbeAddress",
+          "fontLoaded": true,
+          "fontSize": "12px",
+          "inputHeight": 14,
+          "inputWidth": 156,
+          "meterWidth": 156,
+          "variations": "\"ADDR\" 3"
+        }
+      },
+      "manualAddressResult": {
+        "classification": "observed",
+        "widths": [
+          60,
+          108,
+          156
+        ]
+      },
+      "metric": {
+        "classification": "observed",
+        "eight": {
+          "decode": "\"8 glyphs\"",
+          "fontFamily": "ProbeMetric",
+          "fontLoaded": true,
+          "fontSize": "16px",
+          "inputHeight": 18,
+          "inputWidth": 128,
+          "meterWidth": 128,
+          "variations": "normal"
+        },
+        "one": {
+          "decode": "\"1 glyph\"",
+          "fontFamily": "ProbeMetric",
+          "fontLoaded": true,
+          "fontSize": "16px",
+          "inputHeight": 18,
+          "inputWidth": 16,
+          "meterWidth": 16,
+          "variations": "normal"
+        }
+      },
+      "metricWidthChange": {
+        "classification": "observed",
+        "deltaPx": 112
+      },
+      "scrollAddress": {
+        "0": {
+          "address": {
+            "decode": "\"1 → A\"",
+            "fontFamily": "ProbeAddress",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 48,
+            "meterWidth": 48,
+            "variations": "\"ADDR\" 0"
+          },
+          "progressWidth": 0,
+          "scrollLeft": 0,
+          "token": {
+            "decode": null,
+            "fontFamily": "ProbeTokenContext",
+            "fontLoaded": true,
+            "fontSize": "8px",
+            "inputHeight": 10,
+            "inputWidth": 64,
+            "meterWidth": 64,
+            "variations": "normal"
+          }
+        },
+        "0.5": {
+          "address": {
+            "decode": "\"1 → A\"",
+            "fontFamily": "ProbeAddress",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 60,
+            "meterWidth": 60,
+            "variations": "\"ADDR\" 1.00001"
+          },
+          "progressWidth": 180.65625,
+          "scrollLeft": 542,
+          "token": {
+            "decode": null,
+            "fontFamily": "ProbeTokenContext",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 96,
+            "meterWidth": 96,
+            "variations": "normal"
+          }
+        },
+        "1": {
+          "address": {
+            "decode": "\"3 → C\"",
+            "fontFamily": "ProbeAddress",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 156,
+            "meterWidth": 156,
+            "variations": "\"ADDR\" 3"
+          },
+          "progressWidth": 542,
+          "scrollLeft": 1626,
+          "token": {
+            "decode": null,
+            "fontFamily": "ProbeTokenContext",
+            "fontLoaded": true,
+            "fontSize": "20px",
+            "inputHeight": 22,
+            "inputWidth": 160,
+            "meterWidth": 160,
+            "variations": "normal"
+          }
+        }
+      },
+      "scrollAddressResult": {
+        "classification": "observed",
+        "endWidth": 156,
+        "startWidth": 48
+      },
+      "scrollProgressResult": {
+        "classification": "observed",
+        "progressEnd": 542,
+        "progressStart": 0
+      },
+      "tokenAssessment": {
+        "calt": {
+          "ALICE": {
+            "blurredWidth": 96,
+            "classification": "observed: shaping and decoding",
+            "cssDecoderMatch": true,
+            "expectedPx": 96,
+            "focusEffectPx": 0,
+            "focusedWidth": 96,
+            "widthMatch": true
+          },
+          "BOB": {
+            "blurredWidth": 144,
+            "classification": "observed: shaping and decoding",
+            "cssDecoderMatch": true,
+            "expectedPx": 144,
+            "focusEffectPx": 0,
+            "focusedWidth": 144,
+            "widthMatch": true
+          },
+          "CAROL": {
+            "blurredWidth": 192,
+            "classification": "observed: shaping and decoding",
+            "cssDecoderMatch": true,
+            "expectedPx": 192,
+            "focusEffectPx": 0,
+            "focusedWidth": 192,
+            "widthMatch": true
+          },
+          "DAVE": {
+            "blurredWidth": 240,
+            "classification": "observed: shaping and decoding",
+            "cssDecoderMatch": true,
+            "expectedPx": 240,
+            "focusEffectPx": 0,
+            "focusedWidth": 240,
+            "widthMatch": true
+          }
+        },
+        "liga": {
+          "ALICE": {
+            "blurredWidth": 96,
+            "classification": "observed: shaping and decoding",
+            "cssDecoderMatch": true,
+            "expectedPx": 96,
+            "focusEffectPx": 0,
+            "focusedWidth": 96,
+            "widthMatch": true
+          },
+          "BOB": {
+            "blurredWidth": 144,
+            "classification": "observed: shaping and decoding",
+            "cssDecoderMatch": true,
+            "expectedPx": 144,
+            "focusEffectPx": 0,
+            "focusedWidth": 144,
+            "widthMatch": true
+          },
+          "CAROL": {
+            "blurredWidth": 192,
+            "classification": "observed: shaping and decoding",
+            "cssDecoderMatch": true,
+            "expectedPx": 192,
+            "focusEffectPx": 0,
+            "focusedWidth": 192,
+            "widthMatch": true
+          },
+          "DAVE": {
+            "blurredWidth": 240,
+            "classification": "observed: shaping and decoding",
+            "cssDecoderMatch": true,
+            "expectedPx": 240,
+            "focusEffectPx": 0,
+            "focusedWidth": 240,
+            "widthMatch": true
+          }
+        }
+      },
+      "tokenCalt": {
+        "ALICE": {
+          "blurred": {
+            "decode": "\"ALICE: 8em\"",
+            "fontFamily": "ProbeTokenContext",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 96,
+            "meterWidth": 96,
+            "variations": "normal"
+          },
+          "focused": {
+            "decode": "\"ALICE: 8em\"",
+            "fontFamily": "ProbeTokenContext",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 96,
+            "meterWidth": 96,
+            "variations": "normal"
+          }
+        },
+        "BOB": {
+          "blurred": {
+            "decode": "\"BOB: 12em\"",
+            "fontFamily": "ProbeTokenContext",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 144,
+            "meterWidth": 144,
+            "variations": "normal"
+          },
+          "focused": {
+            "decode": "\"BOB: 12em\"",
+            "fontFamily": "ProbeTokenContext",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 144,
+            "meterWidth": 144,
+            "variations": "normal"
+          }
+        },
+        "CAROL": {
+          "blurred": {
+            "decode": "\"CAROL: 16em\"",
+            "fontFamily": "ProbeTokenContext",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 192,
+            "meterWidth": 192,
+            "variations": "normal"
+          },
+          "focused": {
+            "decode": "\"CAROL: 16em\"",
+            "fontFamily": "ProbeTokenContext",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 192,
+            "meterWidth": 192,
+            "variations": "normal"
+          }
+        },
+        "DAVE": {
+          "blurred": {
+            "decode": "\"DAVE: 20em\"",
+            "fontFamily": "ProbeTokenContext",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 240,
+            "meterWidth": 240,
+            "variations": "normal"
+          },
+          "focused": {
+            "decode": "\"DAVE: 20em\"",
+            "fontFamily": "ProbeTokenContext",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 240,
+            "meterWidth": 240,
+            "variations": "normal"
+          }
+        }
+      },
+      "tokenLiga": {
+        "ALICE": {
+          "blurred": {
+            "decode": "\"decoded: ALICE (8em)\"",
+            "fontFamily": "ProbeToken",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 96,
+            "meterWidth": 96,
+            "variations": "normal"
+          },
+          "focused": {
+            "decode": "\"decoded: ALICE (8em)\"",
+            "fontFamily": "ProbeToken",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 96,
+            "meterWidth": 96,
+            "variations": "normal"
+          }
+        },
+        "BOB": {
+          "blurred": {
+            "decode": "\"decoded: BOB (12em)\"",
+            "fontFamily": "ProbeToken",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 144,
+            "meterWidth": 144,
+            "variations": "normal"
+          },
+          "focused": {
+            "decode": "\"decoded: BOB (12em)\"",
+            "fontFamily": "ProbeToken",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 144,
+            "meterWidth": 144,
+            "variations": "normal"
+          }
+        },
+        "CAROL": {
+          "blurred": {
+            "decode": "\"decoded: CAROL (16em)\"",
+            "fontFamily": "ProbeToken",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 192,
+            "meterWidth": 192,
+            "variations": "normal"
+          },
+          "focused": {
+            "decode": "\"decoded: CAROL (16em)\"",
+            "fontFamily": "ProbeToken",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 192,
+            "meterWidth": 192,
+            "variations": "normal"
+          }
+        },
+        "DAVE": {
+          "blurred": {
+            "decode": "\"decoded: DAVE (20em)\"",
+            "fontFamily": "ProbeToken",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 240,
+            "meterWidth": 240,
+            "variations": "normal"
+          },
+          "focused": {
+            "decode": "\"decoded: DAVE (20em)\"",
+            "fontFamily": "ProbeToken",
+            "fontLoaded": true,
+            "fontSize": "12px",
+            "inputHeight": 14,
+            "inputWidth": 240,
+            "meterWidth": 240,
+            "variations": "normal"
+          }
+        }
+      }
+    }
+  },
+  "operatingSystem": "Linux-6.6.141-x86_64-with-glibc2.39",
+  "outcomeDigest": "19d50147ae6a4c668f43a7e0381739d60dfc7915c22ef35529fed79bd44c2634",
+  "outcomes": {
+    "cap/test_address_label_decodes_selected_character": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_container_query_follows_unedited_input_anchor": {
+      "gating": false,
+      "kind": "observation",
+      "status": "observed"
+    },
+    "cap/test_container_query_uses_anchored_width_not_fallback": {
+      "gating": false,
+      "kind": "observation",
+      "status": "observed"
+    },
+    "cap/test_context_label_decodes_order": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_context_shaping_is_order_sensitive": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_control_value_function_is_parsed": {
+      "detail": "prerequisite unsupported: content:control-value()",
+      "gating": false,
+      "kind": "observation",
+      "status": "unsupported"
+    },
+    "cap/test_dynamic_anchor_sized_container_query_invalidates": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_legacy_scroll_font_size_composition": {
+      "gating": false,
+      "kind": "observation",
+      "status": "observed"
+    },
+    "cap/test_live_text_length_readout": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_meter_labels_decode_at_initial_load": {
+      "gating": false,
+      "kind": "observation",
+      "status": "observed"
+    },
+    "cap/test_metric_label_decodes_character_count": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_metric_width_tracks_character_count": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_radio_selects_variable_font_address": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_range_thumb_anchor_oracle_decodes_value": {
+      "detail": "AssertionError: assert {'0': '30 min...minutes', ...} == {'0': '30 min...minutes', ...}\n  \n  Omitting 1 identical items, use -vv to show\n  Differing items:\n  {'3': '30 minutes'} != {'3': '75 minutes'}\n  {'1': '30 minutes'} != {'1': '45 minutes'}\n  {'4': '30 minutes'} != {'4': '90 minutes'}\n  {'2': '30 minutes'} != {'2': '60 minutes'}\n  \n  Full diff: (-: missing in left side, +: extra in left side)",
+      "gating": false,
+      "kind": "observation",
+      "status": "falsified"
+    },
+    "cap/test_scheduler_channel_select_relabels_and_filter_hides": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_scheduler_day_and_time_radios_place_card": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_scheduler_empty_text_is_flagged_and_not_counted": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_scheduler_list_view_orders_by_day_and_time": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_scheduler_reset_restores_default_week": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_scheduler_selection_opens_exactly_one_editor": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_scheduler_unscheduled_post_moves_to_drafts_and_count_drops": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_scroll_drives_font_axis_address": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_scroll_timeline_drives_progress": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_static_container_queries_match": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_subject_pages_are_zero_javascript[/experiments/container-query/canary-fallback.html]": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_subject_pages_are_zero_javascript[/experiments/container-query/canary.html]": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_subject_pages_are_zero_javascript[/experiments/font-state/v1/index.html]": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_subject_pages_are_zero_javascript[/experiments/font-state/v2/index.html]": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_subject_pages_are_zero_javascript[/experiments/geometric-oracles/live-text.html]": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_subject_pages_are_zero_javascript[/experiments/geometric-oracles/range-and-textarea.html]": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_subject_pages_are_zero_javascript[/experiments/scheduler-spa/v1/index.html]": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_textarea_anchored_fallback_oracle_decodes_rows": {
+      "detail": "AssertionError: assert {'1': '1', '2...'4': '1', ...} == {'1': '1', '2...'4': '4', ...}\n  \n  Omitting 1 identical items, use -vv to show\n  Differing items:\n  {'3': '1'} != {'3': '3'}\n  {'4': '1'} != {'4': '4'}\n  {'5': '1'} != {'5': '5+'}\n  {'2': '1'} != {'2': '2'}\n  \n  Full diff: (-: missing in left side, +: extra in left side)\n    {\n        '1': '1',\n  -     '2': '2',\n  ?           ^\n  +     '2':",
+      "gating": false,
+      "kind": "observation",
+      "status": "falsified"
+    },
+    "cap/test_textarea_line_identity_is_not_observable": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_textarea_row_count_readout": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_token_label_decodes_name[calt]": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_token_label_decodes_name[liga]": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_token_shapes_to_numeric_width[calt]": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_token_shapes_to_numeric_width[liga]": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_token_typed_key_by_key_shapes_to_numeric_width[calt]": {
+      "detail": "AssertionError: ALICE: 60px typed, expected 96px\nassert 36 <= 2\n +  where 36 = abs((60 - (8 * 12)))",
+      "gating": false,
+      "kind": "observation",
+      "status": "falsified"
+    },
+    "cap/test_token_typed_key_by_key_shapes_to_numeric_width[liga]": {
+      "detail": "AssertionError: ALICE: 60px typed, expected 96px\nassert 36 <= 2\n +  where 36 = abs((60 - (8 * 12)))",
+      "gating": false,
+      "kind": "observation",
+      "status": "falsified"
+    },
+    "cap/test_typed_keystrokes_drive_metric_and_context_geometry": {
+      "gating": true,
+      "kind": "promoted",
+      "status": "observed"
+    },
+    "cap/test_v2_probe_inputs_are_pointer_reachable": {
+      "detail": "AssertionError: covered inputs: {'#metric': 'meter metric-meter', '#token': 'readout', '#context': 'readout', '#token-calt': 'readout', '#address-manual': 'input'}\nassert {'input', 'me...r', 'readout'} == {'input'}\n  \n  Extra items in the left set:\n  'meter metric-meter'\n  'readout'\n  \n  Full diff: (-: missing in left side, +: extra in left side)\n    {\n        'input',\n  +     'meter metric-meter'",
+      "gating": false,
+      "kind": "observation",
+      "status": "falsified"
+    },
+    "evidence/contextOrder": {
+      "status": "observed"
+    },
+    "evidence/dynamicContainerQuery": {
+      "status": "observed"
+    },
+    "evidence/manualAddress": {
+      "status": "observed"
+    },
+    "evidence/metricDecode": {
+      "status": "observed"
+    },
+    "evidence/metricWidthChange": {
+      "status": "observed"
+    },
+    "evidence/scrollAddress": {
+      "status": "observed"
+    },
+    "evidence/scrollProgress": {
+      "status": "observed"
+    },
+    "evidence/staticContainerQueries": {
+      "status": "observed"
+    },
+    "evidence/tokenCalt": {
+      "status": "observed"
+    },
+    "evidence/tokenLiga": {
+      "status": "observed"
+    }
+  },
+  "playwrightVersion": "1.65.3",
+  "schema": "cohere/evidence-ledger-entry@1",
+  "screenshots": {
+    "container-canary.png": "f8da39e596253b0333c1851dbd88203b52e6265bd1430083fd336cc5412ce114",
+    "font-state-v1.png": "c4907200cf0173483f126b883ac883aedee5b493b97bcd766ed3b1b584872422",
+    "font-state-v2.png": "2035cb4492d6729c71d214807474a267419a14713ffed6cc7a1c929c05e9d8b7",
+    "geometric-oracles.png": "0219b25a5d7fe964976d93598de4c34542e37d39bf25586876a25ec37a3e21ef",
+    "live-text.png": "54f57fa1a2d9d8450370618511dbcb25c8b0f6cb65b629915521bb4702bdf9ca"
+  },
+  "source": {
+    "commit": "096d49ab26f9fc8355584b56d6334b9fad6551b0",
+    "event": "push",
+    "ref": "refs/heads/claude/modest-turing-0ksd5f",
+    "repository": "cohereworks/form-state-observatory",
+    "runAttempt": "1",
+    "runId": "48659268615",
+    "workflow": "Browser evidence"
+  },
+  "supports": {
+    "anchorSize": true,
+    "fieldSizing": true,
+    "timeline": true,
+    "timelineScope": true,
+    "variation": true
+  },
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36"
+}

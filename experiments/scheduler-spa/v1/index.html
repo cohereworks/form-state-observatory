@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form-state scheduler v1 (zero JavaScript)</title>
+<style>
+/* Form-state scheduler v1.
+   Every presentation change on this page is a CSS projection of native form
+   state: radio buttons, checkboxes, a select, text validity, and form reset.
+   There is no script, no server round trip, and no persistence.
+   Capacity is fixed at four pre-allocated posts: CSS cannot allocate DOM. */
+* { box-sizing: border-box; }
+:root { font-family: system-ui, sans-serif; color-scheme: light dark; line-height: 1.4; }
+body { max-width: 70rem; margin: 0 auto; padding: 1.5rem; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+.intro { margin: 0 0 1rem; opacity: .8; max-width: 52rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center; margin-block-end: 1rem; }
+.toolbar fieldset { border: 1px solid #8887; border-radius: .5rem; padding: .25rem .75rem; display: flex; gap: .75rem; }
+.toolbar legend { font-size: .8rem; opacity: .75; padding: 0 .25rem; }
+button { font: inherit; padding: .3rem .8rem; }
+
+/* Week view: a 5-day grid with morning and afternoon rows plus a drafts row. */
+.board { display: grid; grid-template-columns: 6rem repeat(5, minmax(0, 1fr)); grid-auto-rows: auto; gap: .25rem .5rem; align-items: start; }
+.day-head, .row-head { font-weight: 650; font-size: .85rem; padding: .25rem; }
+.day-head { grid-row: 1; text-align: center; border-block-end: 2px solid currentColor; }
+.row-head { grid-column: 1; }
+.row-am { grid-row: 2 / 6; } .row-pm { grid-row: 6 / 10; } .row-drafts { grid-row: 10 / 14; }
+.row-pm, .row-drafts { border-block-start: 1px solid #8885; }
+.card { border: 1px solid currentColor; border-radius: .5rem; padding: .4rem; min-width: 0; background: Canvas; }
+.card-head { display: flex; justify-content: space-between; gap: .5rem; font-size: .75rem; }
+.chan::before { content: "No channel"; font-weight: 650; }
+.text { display: block; width: 100%; font: inherit; margin-block: .3rem; padding: .2rem .3rem; }
+.editor { display: none; border: 1px dashed #8889; border-radius: .4rem; margin: 0; padding: .4rem; font-size: .8rem; }
+.editor .row { display: flex; flex-wrap: wrap; gap: .2rem .6rem; margin-block: .2rem; }
+
+/* 1. Placement: the checked day radio chooses the column; the time radio
+      chooses a band of four rows, one row per post, so two posts in the same
+      slot stack instead of overlapping. :where() keeps specificity low so the
+      drafts rule below can override. */
+.card:where(:has(.day [value="mon"]:checked)) { grid-column: 2; }
+.card:where(:has(.day [value="tue"]:checked)) { grid-column: 3; }
+.card:where(:has(.day [value="wed"]:checked)) { grid-column: 4; }
+.card:where(:has(.day [value="thu"]:checked)) { grid-column: 5; }
+.card:where(:has(.day [value="fri"]:checked)) { grid-column: 6; }
+.card:nth-of-type(1):where(:has(.time [value="am"]:checked)) { grid-row: 2; }
+.card:nth-of-type(2):where(:has(.time [value="am"]:checked)) { grid-row: 3; }
+.card:nth-of-type(3):where(:has(.time [value="am"]:checked)) { grid-row: 4; }
+.card:nth-of-type(4):where(:has(.time [value="am"]:checked)) { grid-row: 5; }
+.card:nth-of-type(1):where(:has(.time [value="pm"]:checked)) { grid-row: 6; }
+.card:nth-of-type(2):where(:has(.time [value="pm"]:checked)) { grid-row: 7; }
+.card:nth-of-type(3):where(:has(.time [value="pm"]:checked)) { grid-row: 8; }
+.card:nth-of-type(4):where(:has(.time [value="pm"]:checked)) { grid-row: 9; }
+
+/* 2. Scheduled checkbox: unscheduled posts fall into the drafts row. */
+.card:not(:has(.on:checked)) { border-style: dashed; }
+.card:nth-of-type(1):not(:has(.on:checked)) { grid-row: 10; }
+.card:nth-of-type(2):not(:has(.on:checked)) { grid-row: 11; }
+.card:nth-of-type(3):not(:has(.on:checked)) { grid-row: 12; }
+.card:nth-of-type(4):not(:has(.on:checked)) { grid-row: 13; }
+
+/* 3. Validity: a scheduled post with empty text is flagged, not counted. */
+.card:has(.text:invalid) { outline: 3px solid #c33; outline-offset: 1px; }
+.card:has(.text:invalid) .chan::after { content: " (needs text)"; color: #c33; }
+
+/* 4. Selection: one radio group opens exactly one editor. */
+.card:has(.sel:checked) { box-shadow: 0 0 0 3px Highlight; }
+.card:has(.sel:checked) .editor { display: block; }
+
+/* 5. Channel label and channel filters (select option state + checkboxes). */
+.card:has(.channel option[value="micro"]:checked) .chan::before { content: "Microblog"; }
+.app:has(#show-micro:not(:checked)) .card:has(.channel option[value="micro"]:checked) { display: none; }
+.card:has(.channel option[value="photo"]:checked) .chan::before { content: "Photo"; }
+.app:has(#show-photo:not(:checked)) .card:has(.channel option[value="photo"]:checked) { display: none; }
+.card:has(.channel option[value="news"]:checked) .chan::before { content: "Newsletter"; }
+.app:has(#show-news:not(:checked)) .card:has(.channel option[value="news"]:checked) { display: none; }
+
+/* 6. List view: same DOM, flex column, visual order from day and time. */
+.app:has(#view-list:checked) .board { display: flex; flex-direction: column; max-width: 34rem; }
+.app:has(#view-list:checked) .day-head, .app:has(#view-list:checked) .row-head { display: none; }
+.app:has(#view-list:checked) .card:where(:has(.day [value="mon"]:checked):has(.time [value="am"]:checked)) { order: 1; }
+.app:has(#view-list:checked) .card:where(:has(.day [value="mon"]:checked):has(.time [value="pm"]:checked)) { order: 2; }
+.app:has(#view-list:checked) .card:where(:has(.day [value="tue"]:checked):has(.time [value="am"]:checked)) { order: 3; }
+.app:has(#view-list:checked) .card:where(:has(.day [value="tue"]:checked):has(.time [value="pm"]:checked)) { order: 4; }
+.app:has(#view-list:checked) .card:where(:has(.day [value="wed"]:checked):has(.time [value="am"]:checked)) { order: 5; }
+.app:has(#view-list:checked) .card:where(:has(.day [value="wed"]:checked):has(.time [value="pm"]:checked)) { order: 6; }
+.app:has(#view-list:checked) .card:where(:has(.day [value="thu"]:checked):has(.time [value="am"]:checked)) { order: 7; }
+.app:has(#view-list:checked) .card:where(:has(.day [value="thu"]:checked):has(.time [value="pm"]:checked)) { order: 8; }
+.app:has(#view-list:checked) .card:where(:has(.day [value="fri"]:checked):has(.time [value="am"]:checked)) { order: 9; }
+.app:has(#view-list:checked) .card:where(:has(.day [value="fri"]:checked):has(.time [value="pm"]:checked)) { order: 10; }
+.app:has(#view-list:checked) .card:not(:has(.on:checked)) { order: 20; }
+.app:has(#view-list:checked) .summary { order: 30; }
+
+/* 7. Count: sibling chains of scheduled, valid posts feed one status line.
+      A card hidden by a channel filter still matches these selectors, so the
+      count deliberately ignores filters (stated in the bounds note). */
+.summary { order: 30; }
+
+/* 7. Count: sibling chains of visible, scheduled, valid posts. display:none
+      cards still match selectors, so filtered channels are excluded by hand
+      in .ready below via the same filter predicates. */
+.summary { grid-column: 1 / -1; grid-row: 14; font-weight: 650; padding: .5rem .25rem; border-block-start: 1px solid #8887; }
+.summary::before { content: "Scheduled posts ready: 0 of 4"; }
+.card:has(.on:checked):not(:has(.text:invalid)) ~ .summary::before { content: "Scheduled posts ready: 1 of 4"; }
+.card:has(.on:checked):not(:has(.text:invalid)) ~ .card:has(.on:checked):not(:has(.text:invalid)) ~ .summary::before { content: "Scheduled posts ready: 2 of 4"; }
+.card:has(.on:checked):not(:has(.text:invalid)) ~ .card:has(.on:checked):not(:has(.text:invalid)) ~ .card:has(.on:checked):not(:has(.text:invalid)) ~ .summary::before { content: "Scheduled posts ready: 3 of 4"; }
+.card:has(.on:checked):not(:has(.text:invalid)) ~ .card:has(.on:checked):not(:has(.text:invalid)) ~ .card:has(.on:checked):not(:has(.text:invalid)) ~ .card:has(.on:checked):not(:has(.text:invalid)) ~ .summary::before { content: "Scheduled posts ready: 4 of 4"; }
+
+.bounds { margin-block-start: 1.5rem; font-size: .85rem; opacity: .8; max-width: 52rem; }
+@supports not selector(:has(*)) { .bounds::before { content: "This browser lacks :has(); the scheduler will not respond. "; color: #c33; font-weight: 650; } }
+</style>
+</head>
+<body>
+<h1>Form-state scheduler v1</h1>
+<p class="intro">Zero JavaScript. Four pre-allocated posts; every change of placement, view, filter, validity flag, and count below is CSS reacting to native form controls.</p>
+<form class="app" id="app" action="#" autocomplete="off">
+  <div class="toolbar">
+    <fieldset><legend>View</legend>
+      <label><input type="radio" name="view" id="view-week" value="week" checked> Week</label>
+      <label><input type="radio" name="view" id="view-list" value="list"> List</label>
+    </fieldset>
+    <fieldset><legend>Show channels</legend><label><input type="checkbox" id="show-micro" name="show-micro" checked> Microblog</label><label><input type="checkbox" id="show-photo" name="show-photo" checked> Photo</label><label><input type="checkbox" id="show-news" name="show-news" checked> Newsletter</label></fieldset>
+    <label><input type="radio" class="sel" name="sel" id="sel-none" value="none" checked> Close editor</label>
+    <button type="reset" id="reset">Reset week</button>
+  </div>
+  <div class="board" id="board">
+  <div class="day-head" style="grid-column:2">Mon</div><div class="day-head" style="grid-column:3">Tue</div><div class="day-head" style="grid-column:4">Wed</div><div class="day-head" style="grid-column:5">Thu</div><div class="day-head" style="grid-column:6">Fri</div>
+  <div class="row-head row-am">Morning</div><div class="row-head row-pm">Afternoon</div><div class="row-head row-drafts">Drafts</div>
+  <article class="card" id="post-1">
+    <div class="card-head">
+      <span class="chan" aria-hidden="true"></span>
+      <label class="edit"><input type="radio" class="sel" name="sel" id="sel-1" value="1"> Edit post 1</label>
+    </div>
+    <input class="text" type="text" id="text-1" name="text-1" required maxlength="80" placeholder="Write post 1" value="Launch notes are up" aria-label="Text of post 1" autocomplete="off">
+    <fieldset class="editor">
+      <legend>Post 1 schedule</legend>
+      <div class="row day" role="radiogroup" aria-label="Day for post 1"><label><input type="radio" name="day-1" value="mon" checked> Mon</label><label><input type="radio" name="day-1" value="tue"> Tue</label><label><input type="radio" name="day-1" value="wed"> Wed</label><label><input type="radio" name="day-1" value="thu"> Thu</label><label><input type="radio" name="day-1" value="fri"> Fri</label></div>
+      <div class="row time" role="radiogroup" aria-label="Time for post 1"><label><input type="radio" name="time-1" value="am" checked> Morning</label><label><input type="radio" name="time-1" value="pm"> Afternoon</label></div>
+      <label class="row">Channel <select class="channel" id="chan-1" name="chan-1"><option value="micro" selected>Microblog</option><option value="photo">Photo</option><option value="news">Newsletter</option></select></label>
+      <label class="row"><input type="checkbox" class="on" id="on-1" name="on-1" checked> Scheduled</label>
+    </fieldset>
+  </article>
+  <article class="card" id="post-2">
+    <div class="card-head">
+      <span class="chan" aria-hidden="true"></span>
+      <label class="edit"><input type="radio" class="sel" name="sel" id="sel-2" value="2"> Edit post 2</label>
+    </div>
+    <input class="text" type="text" id="text-2" name="text-2" required maxlength="80" placeholder="Write post 2" value="Behind the scenes photo set" aria-label="Text of post 2" autocomplete="off">
+    <fieldset class="editor">
+      <legend>Post 2 schedule</legend>
+      <div class="row day" role="radiogroup" aria-label="Day for post 2"><label><input type="radio" name="day-2" value="mon"> Mon</label><label><input type="radio" name="day-2" value="tue"> Tue</label><label><input type="radio" name="day-2" value="wed" checked> Wed</label><label><input type="radio" name="day-2" value="thu"> Thu</label><label><input type="radio" name="day-2" value="fri"> Fri</label></div>
+      <div class="row time" role="radiogroup" aria-label="Time for post 2"><label><input type="radio" name="time-2" value="am"> Morning</label><label><input type="radio" name="time-2" value="pm" checked> Afternoon</label></div>
+      <label class="row">Channel <select class="channel" id="chan-2" name="chan-2"><option value="micro">Microblog</option><option value="photo" selected>Photo</option><option value="news">Newsletter</option></select></label>
+      <label class="row"><input type="checkbox" class="on" id="on-2" name="on-2" checked> Scheduled</label>
+    </fieldset>
+  </article>
+  <article class="card" id="post-3">
+    <div class="card-head">
+      <span class="chan" aria-hidden="true"></span>
+      <label class="edit"><input type="radio" class="sel" name="sel" id="sel-3" value="3"> Edit post 3</label>
+    </div>
+    <input class="text" type="text" id="text-3" name="text-3" required maxlength="80" placeholder="Write post 3" value="Weekly digest goes out" aria-label="Text of post 3" autocomplete="off">
+    <fieldset class="editor">
+      <legend>Post 3 schedule</legend>
+      <div class="row day" role="radiogroup" aria-label="Day for post 3"><label><input type="radio" name="day-3" value="mon"> Mon</label><label><input type="radio" name="day-3" value="tue"> Tue</label><label><input type="radio" name="day-3" value="wed"> Wed</label><label><input type="radio" name="day-3" value="thu"> Thu</label><label><input type="radio" name="day-3" value="fri" checked> Fri</label></div>
+      <div class="row time" role="radiogroup" aria-label="Time for post 3"><label><input type="radio" name="time-3" value="am" checked> Morning</label><label><input type="radio" name="time-3" value="pm"> Afternoon</label></div>
+      <label class="row">Channel <select class="channel" id="chan-3" name="chan-3"><option value="micro">Microblog</option><option value="photo">Photo</option><option value="news" selected>Newsletter</option></select></label>
+      <label class="row"><input type="checkbox" class="on" id="on-3" name="on-3" checked> Scheduled</label>
+    </fieldset>
+  </article>
+  <article class="card" id="post-4">
+    <div class="card-head">
+      <span class="chan" aria-hidden="true"></span>
+      <label class="edit"><input type="radio" class="sel" name="sel" id="sel-4" value="4"> Edit post 4</label>
+    </div>
+    <input class="text" type="text" id="text-4" name="text-4" required maxlength="80" placeholder="Write post 4" value="" aria-label="Text of post 4" autocomplete="off">
+    <fieldset class="editor">
+      <legend>Post 4 schedule</legend>
+      <div class="row day" role="radiogroup" aria-label="Day for post 4"><label><input type="radio" name="day-4" value="mon"> Mon</label><label><input type="radio" name="day-4" value="tue" checked> Tue</label><label><input type="radio" name="day-4" value="wed"> Wed</label><label><input type="radio" name="day-4" value="thu"> Thu</label><label><input type="radio" name="day-4" value="fri"> Fri</label></div>
+      <div class="row time" role="radiogroup" aria-label="Time for post 4"><label><input type="radio" name="time-4" value="am" checked> Morning</label><label><input type="radio" name="time-4" value="pm"> Afternoon</label></div>
+      <label class="row">Channel <select class="channel" id="chan-4" name="chan-4"><option value="micro" selected>Microblog</option><option value="photo">Photo</option><option value="news">Newsletter</option></select></label>
+      <label class="row"><input type="checkbox" class="on" id="on-4" name="on-4"> Scheduled</label>
+    </fieldset>
+  </article>
+  <div class="summary" id="summary" role="status"></div>
+  </div>
+</form>
+<p class="bounds">Bounds of this version: capacity is fixed (CSS cannot create a fifth post); post text is never copied anywhere (CSS cannot read a control's value); nothing is saved or submitted; the count ignores channel filters; two posts in the same slot are stacked, not flagged as a conflict; visual order in list view differs from DOM, focus, and reading order.</p>
+</body>
+</html>

@@ -1,0 +1,78 @@
+{
+  "apparatus": {
+    "fontAssets": {},
+    "hash": "not recorded"
+  },
+  "capturedAt": "2026-10-14T05:10:19Z",
+  "consoleErrors": [],
+  "engine": "webkit",
+  "engineVersion": "27.2",
+  "measurements": {
+    "quotedFromReport": {
+      "dynamicCanary": {
+        "label": [
+          "unmatched",
+          "unmatched",
+          "unmatched"
+        ],
+        "widthPx": [
+          16.015625,
+          128.015625,
+          16.015625
+        ]
+      },
+      "manualAddressWidthsPx": "approximately 60/108/156",
+      "scrollAddressWidthPx": "approximately 48 to 156"
+    }
+  },
+  "operatingSystem": null,
+  "outcomeDigest": "3c73571f8bf014ec0a0a178d491f6ede946b08886dd40af80dd0dadf49b7abb8",
+  "outcomes": {
+    "evidence/contextOrder": {
+      "status": "observed"
+    },
+    "evidence/dynamicContainerQuery": {
+      "detail": "report: \"width changed, query failed to update\"",
+      "status": "partial"
+    },
+    "evidence/manualAddress": {
+      "status": "observed"
+    },
+    "evidence/metricDecode": {
+      "detail": "report: \"geometry observed, CSS label failed\"",
+      "status": "falsified"
+    },
+    "evidence/metricWidthChange": {
+      "status": "observed"
+    },
+    "evidence/scrollAddress": {
+      "status": "observed"
+    },
+    "evidence/staticContainerQueries": {
+      "status": "observed"
+    },
+    "evidence/tokenCalt": {
+      "detail": "report: \"shaping observed, CSS label failed\"",
+      "status": "partial"
+    },
+    "evidence/tokenLiga": {
+      "detail": "report: \"shaping observed, CSS label failed\"",
+      "status": "partial"
+    }
+  },
+  "playwrightVersion": null,
+  "provenance": "transcribed on 2026-12-10 from docs/results/2026-10-14-browser-evidence.md (run 38515205128); the raw JSON artifacts had expired and were not recoverable",
+  "schema": "cohere/evidence-ledger-entry@1",
+  "screenshots": {},
+  "source": {
+    "commit": "838809b346feb868210f18fec98c100b910f1e35",
+    "event": "pull_request",
+    "ref": null,
+    "repository": "cohereworks/form-state-observatory",
+    "runAttempt": null,
+    "runId": "38515205128",
+    "workflow": "Browser evidence"
+  },
+  "supports": null,
+  "userAgent": null
+}

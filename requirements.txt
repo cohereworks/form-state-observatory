@@ -1,4 +1,5 @@
 fonttools>=4.59,<5
 brotli>=1.1,<2
 pytest>=8,<10
-playwright>=1.55,<2
+# Mirror of the "playwright" pin in .cohere/engines.json (checked by tests/test_pins.py).
+playwright==1.65.3
