@@ -1,6 +1,6 @@
 # Release status: 0.1.0-rc.1
 
-Prepared 2026-12-10 on branch `claude/modest-turing-0ksd5f` against the COHERE rc1 contract. Machine-readable form: [`.cohere/release.json`](.cohere/release.json).
+Prepared 2026-12-10 on the rc1 working branch against the COHERE rc1 contract. Machine-readable form: [`.cohere/release.json`](.cohere/release.json).
 
 ## Classification: experiment-with-product
 
@@ -37,7 +37,7 @@ License and delivery were **recorded, not chosen**: the repository was already p
 
 ## Owner decisions that remain
 
-1. **Merge** `claude/modest-turing-0ksd5f` into `main`.
+1. **Merge** the rc1 working branch into `main`.
 2. **Tag** `v0.1.0-rc.1`, which starts the Release gate workflow.
 3. **Accept or decline the write-capable scheduled job.** `engine-rerun.yml` gives one job `contents: write` so the ledger outlives artifact retention without a person in the loop. The charter treats security and administrative changes as separately governed, so this needs an explicit yes. If the answer is no, delete the *Commit the ledger update to main* step: the workflow then only uploads the `ledger-update` artifact (90 days) and someone applies it by hand. `main` had no branch protection when checked on 2026-12-10; if protection is added later, the push step fails loudly and the artifact remains.
 4. **Confirm the recorded license and delivery** (MIT, public) are still what you want for this candidate.

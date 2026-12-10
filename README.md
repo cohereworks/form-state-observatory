@@ -29,7 +29,7 @@ This table is the whole claim. Each row is shown by a scene of the [demo storybo
 | Probe fonts are generated from source, byte-reproducibly when `SOURCE_DATE_EPOCH` is set | `scene:fonts-from-source` |
 | Results are ledgered per engine version, and the findings table is generated from the ledger | `scene:engine-ledger`, `scene:findings-current` |
 
-Not in the demo, so not claimed: the anchor-fallback range and textarea oracles in `range-and-textarea.html` (they do not decode in the engines measured), `control-value()` (no measured engine parses it), persistence, submission, dynamic allocation of new items, and any cross-engine portability beyond what the ledger records.
+Not in the demo, so not claimed: ligature tokens typed key by key (they do not form in Chromium), pointer access to the v2 probe inputs (the meter covers them), the anchor-fallback range and textarea oracles in `range-and-textarea.html` (they do not decode in the engines measured), `control-value()` (no measured engine parses it), persistence, submission, dynamic allocation of new items, and any cross-engine portability beyond what the ledger records.
 
 ## Experiments
 
@@ -37,6 +37,7 @@ Not in the demo, so not claimed: the anchor-fallback range and textarea oracles 
 |---|---|---|
 | [`experiments/font-state/v2/`](experiments/font-state/v2/) | Metric, token (`liga`/`calt`), contextual, `ADDR` variable-font, and scroll-to-axis probes | Automated on three engines; promoted to regression assertions on Chromium |
 | [`experiments/container-query/canary.html`](experiments/container-query/canary.html) | Static and dynamic anchored container-query invalidation matrix | Automated on three engines; engine-dependent, see findings |
+| [`experiments/container-query/canary-fallback.html`](experiments/container-query/canary-fallback.html) | Static cases whose `anchor-size()` fallback disagrees with the anchored width (issue #2 reduction) | Non-gating observation on three engines |
 | [`experiments/geometric-oracles/live-text.html`](experiments/geometric-oracles/live-text.html) | Editable text → intrinsic geometry → CSS readouts | Automated on three engines; promoted on Chromium |
 | [`experiments/geometric-oracles/range-and-textarea.html`](experiments/geometric-oracles/range-and-textarea.html) | Anchor-fallback predicates for range value and textarea rows | Adverse: the readouts do not track; cause not isolated (open residue) |
 | [`experiments/scheduler-spa/v1/`](experiments/scheduler-spa/v1/) | Small scheduling SPA whose presentation is driven only by form state | Automated on three engines; promoted on Chromium |

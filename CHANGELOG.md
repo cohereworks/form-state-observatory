@@ -10,7 +10,7 @@ First release candidate. Classified *experiment-with-product*. See [RELEASE.md](
 
 - **Form-state scheduler v1** (`experiments/scheduler-spa/v1/`): a zero-JavaScript scheduling page driven only by form state, with its scope, assumptions, and bounds.
 - **Per-capability tests** (`tests/test_capabilities.py`) with two markers that implement the work plan's gate semantics: `promoted` (gates on Chromium at the declared pin; recorded, non-gating observation on Firefox and WebKit) and `observation` (never gates).
-- New measurements: tokens typed key by key, pointer reachability of the v2 inputs, system-font text length, textarea row count, the line-identity null result, the `anchored()` fallback oracles, and the `control-value()` canary.
+- New measurements: tokens typed key by key, pointer reachability of the v2 inputs, system-font text length, textarea row count, the line-identity null result, the `anchored()` fallback oracles, the `control-value()` canary, labels at initial load, and a new canary page (`experiments/container-query/canary-fallback.html`) whose `anchor-size()` fallbacks disagree with the anchored widths.
 - **Evidence ledger** (`evidence/ledger/`, `scripts/ledger.py`): append-only, content-keyed results per engine version, with integrity verification. Seeded with a labeled transcription of the 2026-10-14 report and with the first machine entries for Chromium 159.0.8154.6, Firefox 159.0, and WebKit 27.2.
 - **Declared engine pins** (`.cohere/engines.json`), enforced in CI; `requirements.txt` now pins Playwright exactly.
 - **Engine rerun workflow** (weekly and manual): reruns every probe on the newest engines and appends to the ledger from a main-only job; pull-request workflows remain read-only.

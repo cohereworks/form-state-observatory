@@ -65,3 +65,29 @@ def test_editing_a_ledger_entry_is_detected(tmp_path, monkeypatch):
     entry['outcomes']['cap/a']['status'] = 'falsified'
     path.write_text(json.dumps(entry), encoding='utf-8')
     assert any('edited' in problem for problem in ledger.problems())
+
+
+def _fake_artifacts(folder, label):
+    folder.mkdir(parents=True)
+    (folder / 'evidence.json').write_text(json.dumps({
+        'browser': 'chromium', 'browserVersion': '1.0', 'playwrightVersion': '1', 'capturedAt': '2026-01-01T00:00:00Z',
+        'apparatusHash': 'x', 'cases': {'contextOrder': {'classification': label}}}), encoding='utf-8')
+    return folder
+
+
+def test_rerun_with_same_result_reconfirms_and_a_changed_result_appends(tmp_path, monkeypatch):
+    monkeypatch.setattr(ledger, 'ROOT', tmp_path)
+    monkeypatch.setattr(ledger, 'LEDGER', tmp_path / 'evidence' / 'ledger')
+    monkeypatch.setattr(ledger, 'INDEX', tmp_path / 'evidence' / 'ledger' / 'index.jsonl')
+    same = _fake_artifacts(tmp_path / 'a', 'observed')
+    changed = _fake_artifacts(tmp_path / 'b', 'falsified')
+    ledger.add([same])
+    first = ledger.entry_files()[0].read_bytes()
+    ledger.add([same])
+    assert len(ledger.entry_files()) == 1, 'an identical rerun must not create a second entry'
+    ledger.add([changed])
+    assert [line['event'] for line in ledger.index_lines()] == ['recorded', 'reconfirmed', 'recorded']
+    assert len(ledger.entry_files()) == 2, 'a changed result is appended next to the old one'
+    assert ledger.entry_files()[0].read_bytes() == first or ledger.entry_files()[1].read_bytes() == first, \
+        'the earlier entry must be left byte-for-byte intact'
+    assert ledger.problems() == []

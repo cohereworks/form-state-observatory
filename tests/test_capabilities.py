@@ -28,7 +28,11 @@ observation = pytest.mark.observation
 def open_page(page, base_url, path, needs=()):
     response = page.goto(base_url + path, wait_until='load')
     assert response and response.status == 200, f'{path} not reachable'
-    page.evaluate('document.fonts.ready')
+    # Firefox starts loading a web font at the first layout flush, so flush layout
+    # first and only then wait for the font set; otherwise the first measurement
+    # can be taken in the fallback font (seen in CI run 48655847637).
+    for _ in range(2):
+        page.evaluate('() => { void document.documentElement.offsetWidth; return document.fonts.ready.then(() => true) }')
     missing = [decl for decl in needs if not page.evaluate('(d) => CSS.supports(d)', decl)]
     if missing:
         pytest.skip('prerequisite unsupported: ' + '; '.join(missing))
