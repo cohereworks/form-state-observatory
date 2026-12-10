@@ -1,0 +1,12 @@
+{
+  "schema": "cohere/engine-pins@1",
+  "declaredAt": "2026-12-10",
+  "playwright": "1.65.3",
+  "engines": {
+    "chromium": "159.0.8154.6",
+    "firefox": "159.0",
+    "webkit": "27.2"
+  },
+  "gatingEngines": ["chromium"],
+  "note": "The one declared place for the versions this repository's findings are indexed to. requirements.txt mirrors the Playwright pin (pip cannot read JSON); tests/test_pins.py fails if the mirror drifts. Promoted capability tests gate on gatingEngines only; every other engine is a non-gating observation. To move the pin, follow docs/ENGINE-UPDATES.md."
+}
