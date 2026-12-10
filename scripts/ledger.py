@@ -371,7 +371,7 @@ def status(require_current: bool) -> int:
             _, entry, lines = match[-1]
             counts = {s: sum(1 for i in entry['outcomes'].values() if i['status'] == s) for s in STATUSES}
             summary = ', '.join(f'{n} {s}' for s, n in counts.items() if n)
-            print(f'  {engine} {declared}: ledgered, {len(lines)} run(s), last {lines[-1]["at"][:10]}: {summary}')
+            print(f'  {engine} {declared}: ledgered, {len(lines)} index line(s), last {lines[-1]["at"][:10]}: {summary}')
         else:
             missing.append(engine)
             print(f'  {engine} {declared}: NOT in the ledger (versions held: '
@@ -404,7 +404,8 @@ def render_section() -> str:
         shown += mine[-2:]
     out += ['### Outcome per engine version', '',
             'Columns are the two most recent ledgered versions of each engine. `unsupported` means a '
-            'prerequisite feature was absent, so the hypothesis was not tested; it is never counted as '
+            'prerequisite feature was absent or a precondition of the probe was not met, so the '
+            'hypothesis was not tested; it is never counted as '
             '`falsified`. `partial` means the geometry responded but a downstream CSS readout did not. '
             '`not captured` means that probe did not exist or did not run for that entry.', '']
     out.append('| Probe | ' + ' | '.join(f'{e} {v}' for e, v, _, _ in shown) + ' |')

@@ -36,7 +36,7 @@ The paragraph above is unchanged and remains the rule. It is now carried by two 
 - **Promoted capabilities** (`@promoted`, `tests/test_capabilities.py`): explicit regression assertions. Promotion followed a reproducibility review on 2026-12-10 and is scoped to the engines named in [`.cohere/engines.json`](.cohere/engines.json) `gatingEngines`, currently Chromium only, at the declared version. On Firefox and WebKit the same tests run and are recorded as non-gating observations. The demo storyboard may only show promoted capabilities.
 - **Non-gating observations** (`@observation`, and every research classification inside `tests/test_browser.py`): never gate on any engine. Their outcomes are ledgered as `observed`, `falsified`, `unsupported`, `partial`, or `error`.
 
-Review basis for the Chromium promotions: the font-state and container-query capabilities were reproduced in four CI runs on 2026-10-14 (Chromium 156) and again in the CI runs of this branch (declared pin); the live-text, typed-entry, and scheduler capabilities were reproduced in every CI run of this branch and locally. Promotion on a second engine needs the same review against the ledger and is residue R8.
+Review basis for the Chromium promotions: the font-state and container-query capabilities were reproduced in four CI runs on 2026-10-14 (Chromium 156) and again in the ledgered CI runs of this branch (declared pin); the live-text, typed-entry, and scheduler capabilities were reproduced in the five ledgered CI runs of this branch (listed in [RELEASE.md](RELEASE.md)) and locally. Promotion on a second engine needs the same review against the ledger and is residue R8.
 
 ## Bounds closed at rc1 (2026-12-10)
 

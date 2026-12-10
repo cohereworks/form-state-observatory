@@ -30,7 +30,7 @@ All of contract section 2 holds, and only owner decisions remain.
 | 2a Demo threshold | [`demo/storyboard.json`](demo/storyboard.json) (22 scenes), [`demo/run_demo.py`](demo/run_demo.py), [`tests/test_demo.py`](tests/test_demo.py), README *Feature set* | Narrated video built locally (local Chromium 158) and by CI on Chromium 159 (in the `browser-evidence-chromium` artifact, 22 of 22 scenes ok). The regression test runs in ordinary CI on all three engines and gates on Chromium |
 | 2b Research write-up | [docs/FINDINGS.md](docs/FINDINGS.md), linked from the README | Outcomes taken from CI ledger entries; adverse, null, and unsupported results are reported separately |
 | 2c Closed bounds | [WORKPLAN.md](WORKPLAN.md): no unchecked box; *Open residue* R1 to R12, each with its next experiment | Read-through; issues #2 and #3 are R1 and R9/R10 |
-| 2d Indexical dependencies | [`.cohere/engines.json`](.cohere/engines.json); [`engine-rerun.yml`](.github/workflows/engine-rerun.yml); [`evidence/ledger/`](evidence/README.md); generated section of FINDINGS with `ledger.py render --check` in CI | Pin enforced on all three engines in CI. Ledger entries were produced by CI's read-only ledger job and applied with `git apply`. The scheduled workflow itself has not run (see *Not verified*) |
+| 2d Indexical dependencies | [`.cohere/engines.json`](.cohere/engines.json); [`engine-rerun.yml`](.github/workflows/engine-rerun.yml); [`evidence/ledger/`](evidence/README.md); generated section of FINDINGS with `ledger.py render --check` in CI | Pin enforced on all three engines in CI. Ledger entries were produced by CI's read-only ledger job in five runs and copied in unmodified, each checked to be a pure append. The scheduled workflow itself has not run (see *Not verified*) |
 | 2e License and delivery gate | [`scripts/license_gate.py`](scripts/license_gate.py), [`.cohere/release.json`](.cohere/release.json), [`release.yml`](.github/workflows/release.yml) | `python3 scripts/license_gate.py` exits 0 with the recorded decisions and exits 1 against the kit's undecided `release.json` (both run locally). Ordinary CI runs it with `--warn` |
 
 License and delivery were **recorded, not chosen**: the repository was already public (confirmed through the GitHub API on 2026-12-10) and already carried the MIT `LICENSE` file that the charter names.
@@ -63,6 +63,11 @@ These do not block rc1. They decide what the next round is.
 5. **Is the Chromium typed-ligature result (R2) worth a dedicated experiment?** It decides whether the font-based text probes can ever be shown to people typing, as opposed to tests filling.
    - *Yes*: unlocks a possible upstream report and a correct statement of when F2 applies.
    - *No*: the font probes stay a laboratory result, already labeled as such.
+
+## What was run where
+
+- **Locally** (Chromium 158.0.8127.88, Playwright 1.63.0, not the pinned build): the full test suite on Chromium, the demo recording with burned-in narration, the license gate in both states, the ledger pipeline end to end on local evidence, and one mutation check (breaking a scheduler rule fails the defending test and the storyboard scene).
+- **In CI** (Playwright 1.65.3; Chromium 159.0.8154.6, Firefox 159.0, WebKit 27.2): the full suite on all three engines with the pin enforced, the demo recording on Chromium, and the read-only ledger update. Six runs on this branch before this file was last edited: 48651079757 failed on Chromium (three exact-pixel assertions, findings F9) and is not ledgered; 48652335977, 48654259072, 48655847637, 48657564903, and 48659268615 passed and are ledgered. The run for the commit that contains this sentence is reported in the hand-off, since a file cannot cite its own CI run.
 
 ## Not verified
 
