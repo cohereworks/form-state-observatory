@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "classification": "experiment-with-product",
+  "classificationNote": "A research question about form state as a zero-JavaScript UI substrate, whose portable findings point at one product: a form-state scheduler whose V1 is experiments/scheduler-spa/v1 (scope and assumptions in RELEASE.md).",
+  "candidate": "0.1.0-rc.1",
+  "delivery": "public",
+  "license": {
+    "status": "decided",
+    "spdx": "MIT",
+    "file": "LICENSE",
+    "note": "Recorded, not chosen, at rc1: the repository was already public under the MIT LICENSE file (CHARTER.md, Distribution: \"Public MIT\")."
+  }
+}

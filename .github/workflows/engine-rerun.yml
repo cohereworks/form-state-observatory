@@ -1,0 +1,104 @@
+name: Engine rerun
+# Drop-in path for the indexical dependency on "current" browser engines.
+# Weekly, and on manual dispatch, rerun every probe against the newest
+# Playwright (or a named version) and append the results to evidence/ledger/.
+#
+# Trust boundary: this workflow has no pull_request trigger, so code from a
+# fork can never reach it. The probe jobs, which install third-party packages
+# and run browsers, are read-only. Only the final job holds contents:write; it
+# runs no browser and installs nothing, executes two standard-library scripts
+# from the default branch, and commits only evidence/ledger/ and the generated
+# section of docs/FINDINGS.md.
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      playwright_version:
+        description: 'Playwright version to run ("latest" or an exact version such as 1.66.0)'
+        default: latest
+permissions:
+  contents: read
+concurrency:
+  group: engine-rerun
+  cancel-in-progress: false
+env:
+  SOURCE_DATE_EPOCH: '1760400000'
+jobs:
+  probe:
+    name: Rerun / ${{ matrix.browser }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the requested Playwright over the declared pin
+        env:
+          REQUESTED: ${{ inputs.playwright_version || 'latest' }}
+        run: |
+          python -m pip install -r requirements.txt
+          case "$REQUESTED" in
+            latest) python -m pip install --upgrade playwright ;;
+            *[!0-9.]*|'') echo "::error::playwright_version must be 'latest' or digits and dots"; exit 1 ;;
+            *) python -m pip install "playwright==$REQUESTED" ;;
+          esac
+          python -m pip show playwright | sed -n '1,2p'
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Generate reproducible test fonts
+        run: |
+          python experiments/font-state/v2/generate_fonts.py
+          cp -r experiments/font-state/v2/generated experiments/font-state/v1/generated
+      - name: Run every probe (a red result here is a drift signal, and is still ledgered)
+        env:
+          CI: 'true'
+          ENGINE_PINS: explore
+        run: pytest -q tests --browser "${{ matrix.browser }}" -rxs
+      - name: Publish per-engine observations
+        if: always()
+        run: python scripts/summarize_evidence.py artifacts/${{ matrix.browser }}/evidence.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve evidence regardless of result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-evidence-${{ matrix.browser }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
+
+  ledger:
+    name: Append to the in-repository ledger
+    needs: probe
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: browser-evidence-*
+          path: incoming
+      - name: Build the ledger update
+        run: bash scripts/ledger_update.sh incoming
+      - name: Keep the update as an artifact even if the push below is refused
+        uses: actions/upload-artifact@v4
+        with:
+          name: ledger-update
+          path: ledger-update/
+          retention-days: 90
+      - name: Commit the ledger update to main
+        run: |
+          if git diff --cached --quiet; then echo "nothing new to ledger"; exit 0; fi
+          unexpected="$(git diff --cached --name-only | grep -v -e '^evidence/ledger/' -e '^docs/FINDINGS.md$' || true)"
+          if [ -n "$unexpected" ]; then echo "::error::refusing to commit unexpected paths: $unexpected"; exit 1; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "evidence: append engine rerun ${GITHUB_RUN_ID} to the ledger"
+          git push origin HEAD:main
