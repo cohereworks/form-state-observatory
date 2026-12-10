@@ -5,3 +5,7 @@ __pycache__/
 artifacts/
 playwright-report/
 experiments/font-state/*/generated/
+demo/out/
+ledger-update/
+incoming/
+server.log
